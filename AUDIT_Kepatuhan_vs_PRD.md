@@ -42,34 +42,34 @@ Status:
 
 | ID | Kebutuhan | UC | Status | Bukti di kode | Catatan |
 |---|---|---|---|---|---|
-| FR-04 | Mahasiswa melihat daftar & informasi dosen | UC-02 | ❌ | Tidak ada route/template | Model `Dosen` sudah ada di dev-3, belum ada tampilannya |
-| FR-05 | Mahasiswa melihat jadwal dosen | UC-03 | ❌ | Tidak ada route/template | Tabel `jadwal` sudah ada, belum ada view |
-| FR-06 | Dosen mengelola jadwal | UC-06 | ❌ | Tidak ada route/template | Branch dev-2 (pemilik modul ini) masih kosong kode |
+| FR-04 | Mahasiswa melihat daftar & informasi dosen | UC-02 | ✅ | `routes/jadwal.py` (daftar_dosen, detail_dosen) + `templates/jadwal/dosen_list.html`, `dosen_detail.html` | Lulus uji otomatis Modul 2 (commit `400bb44`) |
+| FR-05 | Mahasiswa melihat jadwal dosen | UC-03 | ✅ | `routes/jadwal.py` (index) + `templates/jadwal/index.html` | Grid slot jadwal + filter pencarian |
+| FR-06 | Dosen mengelola jadwal | UC-06 | ✅ | `routes/jadwal.py` (kelola/tambah/edit/hapus/toggle) + `templates/jadwal/kelola.html`, `form.html` | Validasi bentrok & urutan jam |
 
 ### Modul 3 — Pengajuan dan Pengelolaan Konsultasi
 
 | ID | Kebutuhan | UC | Status | Bukti di kode | Catatan |
 |---|---|---|---|---|---|
-| FR-07 | Mahasiswa mengajukan konsultasi | UC-04 | 🟡 | `routes/konsultasi.py:index()` (placeholder) | Belum ada form + logika simpan |
-| FR-08 | Dosen melihat pengajuan masuk | UC-07 | 🟡 | `routes/konsultasi.py:index()` (placeholder) | Belum ada daftar pengajuan |
-| FR-09 | Dosen menerima/menolak pengajuan | UC-08 | ❌ | Tidak ada route aksi | Status enum sudah ada di model dev-3 |
-| FR-10 | Dosen memberi jadwal alternatif | UC-09 | 🟡 | Kolom `jadwal_alternatif` + status `menunggu_konfirmasi_alternatif` di model dev-3 | Data tersedia, logika/route belum ada |
+| FR-07 | Mahasiswa mengajukan konsultasi | UC-04 | ✅ | `routes/konsultasi.py` (baru, ajukan) + `models/pengajuan.py` + `templates/konsultasi/baru.html`, `form_ajukan.html` | Slot lampau ditolak; pengajuan ganda dicegah |
+| FR-08 | Dosen melihat pengajuan masuk | UC-07 | ✅ | `routes/konsultasi.py` (masuk, detail) + `templates/konsultasi/masuk.html`, `detail.html` | Statistik per status + filter |
+| FR-09 | Dosen menerima/menolak pengajuan | UC-08 | ✅ | `routes/konsultasi.py` (terima, tolak) | Slot menjadi terisi; pesaing di slot sama otomatis ditolak; alasan penolakan wajib |
+| FR-10 | Dosen memberi jadwal alternatif | UC-09 | ✅ | `routes/konsultasi.py` (alternatif) + `templates/konsultasi/form_alternatif.html` | Status `menunggu_konfirmasi_alternatif`; mahasiswa dapat menyetujui |
 
 ### Modul 4 — Notifikasi dan Riwayat
 
 | ID | Kebutuhan | UC | Status | Bukti di kode | Catatan |
 |---|---|---|---|---|---|
-| FR-11 | Sistem menampilkan notifikasi | — | 🟡 | Blueprint `routes/notifikasi.py` (placeholder) + model `Notifikasi` | Belum ada pembuatan/penampilan notifikasi |
-| FR-12 | Mahasiswa melihat status pengajuan | UC-05 | 🟡 | Model `PengajuanKonsultasi.status_pengajuan` (6 nilai enum) | Belum ada halaman status untuk mahasiswa |
-| FR-13 | Mahasiswa & dosen melihat riwayat | UC-10 | 🟡 | Blueprint `routes/riwayat.py` (placeholder) + model `RiwayatKonsultasi` | Belum ada daftar riwayat |
+| FR-11 | Sistem menampilkan notifikasi | — | 🟡 | Belum ada blueprint `notifikasi` aktif | TBD Modul 4 |
+| FR-12 | Mahasiswa melihat status pengajuan | UC-05 | ✅ | `routes/konsultasi.py` (status) + `templates/konsultasi/status.html` | Termasuk aksi setujui alternatif & batalkan |
+| FR-13 | Mahasiswa & dosen melihat riwayat | UC-10 | 🟡 | `routes/konsultasi.py` (agenda) menampilkan riwayat sisi dosen | Halaman riwayat khusus (Modul 4) belum dibuat |
 
 ### Modul 5 — Administrasi Sistem
 
 | ID | Kebutuhan | UC | Status | Bukti di kode | Catatan |
 |---|---|---|---|---|---|
-| FR-14 | Admin mengelola data mahasiswa | UC-11 | ❌ | Tidak ada route/template | |
-| FR-15 | Admin mengelola data dosen | UC-12 | ❌ | Tidak ada route/template | |
-| FR-16 | Admin memantau aktivitas sistem | UC-14 | 🟡 | Model `AktivitasSistem` + tabel SQL dev-3 | Belum ada logika pencatatan + halaman admin |
+| FR-14 | Admin mengelola data mahasiswa | UC-11 | ✅ | `routes/admin.py` (mahasiswa) + `templates/admin/` | Lulus uji otomatis Modul 5 (commit `0a8adfd`) |
+| FR-15 | Admin mengelola data dosen | UC-12 | ✅ | `routes/admin.py` (dosen) + `templates/admin/` | |
+| FR-16 | Admin memantau aktivitas sistem | UC-14 | ✅ | `routes/admin.py` (aktivitas) + `utils/activity.py` | Audit trail konsultasi juga tercatat |
 
 ---
 
@@ -78,19 +78,19 @@ Status:
 | UC | Nama (sesuai pemetaan PRD) | Status |
 |---|---|---|
 | UC-01 | Login | ✅ branch dev-1 |
-| UC-02 | Lihat daftar/informasi dosen | ❌ |
-| UC-03 | Lihat jadwal dosen | ❌ |
-| UC-04 | Ajukan konsultasi | 🟡 placeholder |
-| UC-05 | Lihat status pengajuan | 🟡 data ada, view belum |
-| UC-06 | Kelola jadwal (dosen) | ❌ |
-| UC-07 | Lihat pengajuan masuk | 🟡 placeholder |
-| UC-08 | Terima/tolak pengajuan | ❌ |
-| UC-09 | Beri jadwal alternatif | 🟡 kolom ada, logika belum |
-| UC-10 | Lihat riwayat konsultasi | 🟡 placeholder |
-| UC-11 | Kelola data mahasiswa (admin) | ❌ |
-| UC-12 | Kelola data dosen (admin) | ❌ |
-| UC-13 | Kelola akun (admin) | ❌ |
-| UC-14 | Pantau aktivitas sistem | 🟡 tabel ada, view belum |
+| UC-02 | Lihat daftar/informasi dosen | ✅ |
+| UC-03 | Lihat jadwal dosen | ✅ |
+| UC-04 | Ajukan konsultasi | ✅ |
+| UC-05 | Lihat status pengajuan | ✅ |
+| UC-06 | Kelola jadwal (dosen) | ✅ |
+| UC-07 | Lihat pengajuan masuk | ✅ |
+| UC-08 | Terima/tolak pengajuan | ✅ |
+| UC-09 | Beri jadwal alternatif | ✅ |
+| UC-10 | Lihat riwayat konsultasi | 🟡 riwayat dosen ada di agenda; halaman khusus belum |
+| UC-11 | Kelola data mahasiswa (admin) | ✅ |
+| UC-12 | Kelola data dosen (admin) | ✅ |
+| UC-13 | Kelola akun (admin) | ✅ |
+| UC-14 | Pantau aktivitas sistem | ✅ |
 | UC-15 | Logout | ✅ branch dev-1 |
 
 ---
@@ -128,12 +128,12 @@ Catatan: status model dev-3 sudah menjawab sebagian pertanyaan terbuka PRD (bole
 
 | Item | Status | Keterangan |
 |---|---|---|
-| `templates/` + `static/` | ❌ | Hanya ada `templates/auth/login.html`. Tema hitam-putih PRD (bagian 8) belum ada CSS sama sekali |
-| Proteksi CSRF (`Flask-WTF`) | ❌ | Tidak ada di `requirements.txt`, padahal PRD bagian 9 menuntut keamanan |
+| `templates/` + `static/` | ✅ | Tema monokrom KonsulIn (`DESIGN.md`) + halaman auth, jadwal, konsultasi, admin |
+| Proteksi CSRF (`Flask-WTF`) | ✅ | `extensions.py` menginisialisasi CSRFProtect; token dipakai di semua form POST |
 | `.env.example` | ❌ | Direferensikan README tapi tidak ada; anggota tim tidak tahu variabel apa yang harus diisi |
 | Encoding `requirements.txt` | ⚠️ | Tersimpan UTF-16 (dengan BOM/CRLF) — sulit di-review lewat Git; sebaiknya UTF-8 |
-| Data contoh (seed) | ❌ | `database_konsulin.sql` tertulis "Data exporting was unselected" — tidak ada INSERT |
-| Pengujian otomatis | ❌ | Tidak ada test (`pytest` ada di `.gitignore` tapi belum dipakai) |
+| Data contoh (seed) | ✅ | Seed akun per peran + `flask import-jadwal` (CSV 20 slot) + `flask seed-konsultasi` (slot demo) |
+| Pengujian otomatis | ✅ | `tests/test_modul3_konsultasi.py` (40 kasus, Modul 3); Modul 2 & 5 lulus uji otomatis saat implementasi |
 | Notifikasi eksternal | ⚠️ | Belum ada library email/SMS; keputusan PRD bagian 14 belum dijawab |
 | Hosting | ❌ | Belum dipilih (PRD bagian 14) |
 | Register & reset password | ❌ | Belum ada kode (tugas Dev-1 di README), dan PRD belum memutuskan apakah mahasiswa bisa daftar sendiri |

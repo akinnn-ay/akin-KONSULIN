@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Jadwal Alternatif — Pengajuan #{{ p.id_pengajuan }} — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 80px;">
+  <div style="margin-bottom: 20px;">
+    <a href="{{ url_for('konsultasi.detail', id_pengajuan=p.id_pengajuan) }}" class="btn btn-sm btn-ghost" style="padding-left: 0;">
+      ← Kembali ke Detail Pengajuan
+    </a>
+  </div>
+
+  <div class="admin-head" style="margin-bottom: 24px;">
+    <div>
+      <h1 class="admin-title">Tawarkan Jadwal Alternatif</h1>
+      <p class="muted">Usulkan waktu/lokasi pengganti kepada mahasiswa (FR-10 / UC-09).</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 24px; border-color: var(--gray-300); padding: 18px 22px;">
+    <div style="font-size: 0.85rem; color: var(--gray-600); line-height: 1.7;">
+      <strong style="color: var(--black);">{{ p.mahasiswa.user.nama }}</strong> ({{ p.mahasiswa.nim }})<br>
+      Topik: <strong style="color: var(--black);">{{ p.topik }}</strong><br>
+      Slot diminta: <strong style="color: var(--black);">{{ p.jadwal.tanggal_format }}, {{ p.jadwal.jam_format }} WITA</strong> — {{ p.jadwal.lokasi }}
+    </div>
+  </div>
+
+  <div class="card form-card" style="max-width: 680px; border-color: var(--gray-300);">
+    <form method="post" action="{{ url_for('konsultasi.alternatif', id_pengajuan=p.id_pengajuan) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="jadwal_alternatif">Usulan Jadwal Alternatif <span style="color: var(--gray-400);">*</span></label>
+        <input type="text" id="jadwal_alternatif" name="jadwal_alternatif" required minlength="5"
+               placeholder="Contoh: Rabu, 9 Desember 2026 · 14:00 – 15:00 WITA · Online via Zoom"
+               value="{{ request.form.get('jadwal_alternatif', '') }}">
+        <p class="field-hint">Tuliskan hari, tanggal, jam, dan lokasi/tautan pengganti secara ringkas dan jelas.</p>
+      </div>
+
+      <div class="field">
+        <label for="catatan_dosen">Catatan untuk Mahasiswa (Opsional)</label>
+        <textarea id="catatan_dosen" name="catatan_dosen" rows="4"
+                  placeholder="Contoh: mohon konfirmasi sebelum H-1, atau siapkan draf revisi bab 2.">{{ request.form.get('catatan_dosen', '') }}</textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-md">Kirim Usulan Alternatif</button>
+        <a href="{{ url_for('konsultasi.detail', id_pengajuan=p.id_pengajuan) }}" class="btn btn-outline btn-md">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

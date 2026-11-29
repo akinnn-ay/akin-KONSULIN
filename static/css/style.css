@@ -1571,6 +1571,99 @@ a.feature-card {
   white-space: nowrap;
 }
 
+/* Pill status pengajuan konsultasi (DESIGN.md 2.2) */
+.pill-pengajuan {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.pill-pengajuan::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.pill-pengajuan.menunggu {
+  background: var(--gray-50);
+  color: #1f1f23;
+  border: 1px solid var(--gray-200);
+}
+
+.pill-pengajuan.menunggu::before {
+  background: #f59e0b;
+}
+
+.pill-pengajuan.diterima {
+  background: #0a0a0a;
+  color: #ffffff;
+  border: 1px solid #0a0a0a;
+}
+
+.pill-pengajuan.diterima::before {
+  background: #22c55e;
+}
+
+.pill-pengajuan.ditolak {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.pill-pengajuan.ditolak::before {
+  background: #ef4444;
+}
+
+.pill-pengajuan.alternatif {
+  background: var(--gray-100);
+  color: #1f1f23;
+  border: 1px solid var(--gray-200);
+}
+
+.pill-pengajuan.alternatif::before {
+  background: #3b82f6;
+}
+
+.pill-pengajuan.selesai {
+  background: var(--gray-200);
+  color: #42424d;
+  border: 1px solid var(--gray-300);
+}
+
+.pill-pengajuan.selesai::before {
+  background: #5f5f6e;
+}
+
+.pill-pengajuan.dibatalkan {
+  background: var(--gray-100);
+  color: #7d7d8f;
+  border: 1px solid var(--gray-200);
+}
+
+.pill-pengajuan.dibatalkan::before {
+  background: #a1a1b3;
+}
+
+/* Kotak informasi pengajuan (detail lewat) */
+.info-kadaluarsa {
+  background: var(--gray-50);
+  border: 1px dashed var(--gray-300);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
 .muted-dim {
   color: var(--gray-400);
   font-size: 0.82rem;

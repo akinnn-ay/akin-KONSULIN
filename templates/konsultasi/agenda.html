@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% from "_pengajuan_status.html" import pengajuan_status with context %}
+
+{% block title %}Agenda Konsultasi — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 80px;">
+  <div class="admin-head" style="margin-bottom: 24px;">
+    <div>
+      <h1 class="admin-title">Agenda Konsultasi</h1>
+      <p class="muted">Sesi bimbingan yang telah disetujui beserta riwayat konsultasi Anda.</p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <a href="{{ url_for('konsultasi.masuk') }}" class="btn btn-outline btn-md">Pengajuan Masuk</a>
+      <a href="{{ url_for('jadwal.kelola') }}" class="btn btn-ghost btn-md">Kelola Jadwal</a>
+    </div>
+  </div>
+
+  <!-- Filter periode agenda -->
+  <form method="get" action="{{ url_for('konsultasi.agenda') }}" class="toolbar" style="margin-bottom: 20px;">
+    <div class="toolbar-filters">
+      <select name="periode" class="toolbar-select">
+        <option value="mendatang" {% if style == 'mendatang' %}selected{% endif %}>Agenda Mendatang</option>
+        <option value="lewat" {% if style == 'lewat' %}selected{% endif %}>Sesi Lewat (Belum Ditandai)</option>
+      </select>
+      <button type="submit" class="btn btn-outline btn-md">Terapkan</button>
+    </div>
+    <span class="table-count">{{ agenda | length }} sesi</span>
+  </form>
+
+  <div style="margin-bottom: 16px;">
+    <h2 style="font-size: 1.1rem; font-weight: 700; color: var(--gray-700); margin-bottom: 4px;">
+      {{ 'Agenda Mendatang' if style == 'mendatang' else 'Sesi Sudah Lewat' }}
+    </h2>
+  </div>
+
+  {% if agenda %}
+    <div class="table-card" style="margin-bottom: 36px;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Konsultasi</th>
+            <th>Mahasiswa</th>
+            <th>Waktu Slot</th>
+            <th>Lokasi</th>
+            <th>Status</th>
+            <th class="th-actions">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in agenda %}
+            <tr>
+              <td>
+                <div class="cell-primary">{{ p.topik }}</div>
+                <div class="cell-sub">#{{ p.id_pengajuan }} · {% if p.jadwal_alternatif and p.status_pengajuan == 'diterima' %}via jadwal alternatif{% else %}slot asli{% endif %}</div>
+              </td>
+              <td>
+                <div class="cell-primary">{{ p.mahasiswa.user.nama }}</div>
+                <div class="cell-sub cell-mono">{{ p.mahasiswa.nim }}</div>
+              </td>
+              <td>
+                <div class="cell-primary">
+                  {% if p.jadwal_alternatif %}
+                    {{ p.jadwal_alternatif }}
+                  {% else %}
+                    {{ p.jadwal.tanggal_format }}
+                  {% endif %}
+                </div>
+                <div class="cell-sub cell-mono">🕐 {{ p.jadwal.jam_format }}</div>
+              </td>
+              <td>📍 {{ p.jadwal.lokasi }}</td>
+              <td>{{ pengajuan_status(p) }}</td>
+              <td>
+                <div class="row-actions">
+                  <a href="{{ url_for('konsultasi.detail', id_pengajuan=p.id_pengajuan) }}" class="btn btn-sm btn-outline">Detail</a>
+                  <form method="post" action="{{ url_for('konsultasi.tandai_selesai', id_pengajuan=p.id_pengajuan) }}"
+                        onsubmit="return confirm('Tandai sesi konsultasi ini sebagai Selesai?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-primary">✓ Selesai</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state card" style="margin-bottom: 36px;">
+      <div class="empty-icon">🗓️</div>
+      <p>Tidak ada sesi {{ 'mendatang' if style == 'mendatang' else 'lewat' }} yang perlu ditampilkan.</p>
+    </div>
+  {% endif %}
+
+  <!-- Riwayat -->
+  <div style="margin-bottom: 16px;">
+    <h2 style="font-size: 1.1rem; font-weight: 700; color: var(--gray-700); margin-bottom: 4px;">Riwayat Konsultasi (Selesai / Ditolak / Dibatalkan)</h2>
+  </div>
+
+  {% if riwayat %}
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Konsultasi</th>
+            <th>Mahasiswa</th>
+            <th>Slot</th>
+            <th>Status</th>
+            <th>Catatan Dosen</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in riwayat %}
+            <tr>
+              <td>
+                <div class="cell-primary">{{ p.topik }}</div>
+                <div class="cell-sub">#{{ p.id_pengajuan }} · {{ p.dibuat_pada.strftime('%d/%m/%Y') if p.dibuat_pada else '' }}</div>
+              </td>
+              <td>
+                <div class="cell-primary">{{ p.mahasiswa.user.nama }}</div>
+                <div class="cell-sub cell-mono">{{ p.mahasiswa.nim }}</div>
+              </td>
+              <td class="cell-mono" style="font-size: 0.82rem;">{{ p.jadwal.tanggal_format }}<br>{{ p.jadwal.jam_format }}</td>
+              <td>{{ pengajuan_status(p) }}</td>
+              <td class="cell-desc">{{ p.catatan_dosen or '—' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card" style="padding: 28px; text-align: center; color: var(--gray-500);">
+      Belum ada riwayat konsultasi.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

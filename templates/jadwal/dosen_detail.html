@@ -76,10 +76,12 @@
           {% endif %}
 
           <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--gray-100);">
-            {% if current_user.role == 'mahasiswa' %}
-              <button type="button" class="btn btn-primary btn-block btn-sm" onclick="alert('Slot jadwal dipilih: {{ dosen.user.nama }} ({{ j.tanggal_format }}, {{ j.jam_format }}).\n\nModul 3 (Pengajuan Konsultasi) siap dihubungkan!');">
-                Pilih Jadwal Ini
-              </button>
+            {% if current_user.role == 'mahasiswa' and j.tanggal >= today %}
+              <a href="{{ url_for('konsultasi.ajukan', id_jadwal=j.id_jadwal) }}" class="btn btn-primary btn-block btn-sm">
+                Pilih Jadwal Ini &amp; Ajukan
+              </a>
+            {% elif current_user.role == 'mahasiswa' %}
+              <span class="muted-dim" style="font-size: 0.82rem; display: block; text-align: center;">Slot sudah lewat, tidak dapat diajukan</span>
             {% else %}
               <span class="muted-dim" style="font-size: 0.82rem; display: block; text-align: center;">Hanya mahasiswa yang dapat mengajukan</span>
             {% endif %}

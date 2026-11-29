@@ -119,10 +119,10 @@
           </a>
 
           {% if j.status_jadwal == 'tersedia' %}
-            {% if current_user.role == 'mahasiswa' %}
-              <button type="button" class="btn btn-sm btn-primary" onclick="alert('Slot jadwal dipilih: {{ j.dosen.user.nama }} ({{ j.tanggal_format }}, {{ j.jam_format }}).\n\nModul 3 (Pengajuan Konsultasi) siap dihubungkan untuk mengirim permohonan bimbingan ini!');">
+            {% if current_user.role == 'mahasiswa' and j.tanggal >= today %}
+              <a href="{{ url_for('konsultasi.ajukan', id_jadwal=j.id_jadwal) }}" class="btn btn-sm btn-primary">
                 Ajukan Bimbingan
-              </button>
+              </a>
             {% elif current_user.role == 'dosen' and j.id_dosen == current_user.id_user %}
               <a href="{{ url_for('jadwal.edit', id_jadwal=j.id_jadwal) }}" class="btn btn-sm btn-outline">
                 Ubah Slot

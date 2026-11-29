@@ -4,5 +4,14 @@ from .dosen import Dosen
 from .admin import Admin
 from .aktivitas import AktivitasSistem
 from .jadwal import Jadwal
+from .pengajuan import PengajuanKonsultasi
 
-__all__ = ["User", "Mahasiswa", "Dosen", "Admin", "AktivitasSistem", "Jadwal"]
+__all__ = [
+    "User",
+    "Mahasiswa",
+    "Dosen",
+    "Admin",
+    "AktivitasSistem",
+    "Jadwal",
+    "PengajuanKonsultasi",
+]

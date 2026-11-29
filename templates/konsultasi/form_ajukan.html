@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Ajukan Bimbingan — {{ slot.dosen.user.nama }} — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 80px;">
+  <div style="margin-bottom: 20px;">
+    <a href="{{ url_for('konsultasi.baru') }}" class="btn btn-sm btn-ghost" style="padding-left: 0;">
+      ← Kembali ke Pilih Slot
+    </a>
+  </div>
+
+  <div class="admin-head" style="margin-bottom: 24px;">
+    <div>
+      <h1 class="admin-title">Ajukan Konsultasi Bimbingan</h1>
+      <p class="muted">Lengkapi topik permohonan bimbingan Anda pada slot yang dipilih (FR-07 / UC-04).</p>
+    </div>
+  </div>
+
+  <!-- Ringkasan Slot yang Dipilih -->
+  <div class="card" style="margin-bottom: 24px; border-color: var(--gray-300); padding: 20px 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+      <div style="display: flex; gap: 18px; align-items: center;">
+        <div style="width: 56px; height: 56px; border-radius: var(--radius-full); background: var(--gray-100); border: 2px solid var(--gray-300); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; color: var(--black);">
+          {{ slot.dosen.user.nama[0] }}
+        </div>
+        <div>
+          <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--black); margin-bottom: 4px;">
+            {{ slot.dosen.user.nama }}
+          </h2>
+          <div style="font-size: 0.85rem; color: var(--gray-600);">
+            NIP: <strong style="font-family: var(--font-mono);">{{ slot.dosen.nip }}</strong>
+            {% if slot.dosen.bidang_keahlian %} · {{ slot.dosen.bidang_keahlian }}{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: right;">
+        <div style="font-family: var(--font-mono); font-size: 1.15rem; font-weight: 800; color: var(--black); margin-bottom: 4px;">
+          {{ slot.jam_format }} <span style="font-size: 0.75rem; color: var(--gray-500);">WITA</span>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--gray-600);">{{ slot.tanggal_format }}</div>
+        <div style="font-size: 0.85rem; color: var(--gray-600);">📍 {{ slot.lokasi }}</div>
+      </div>
+    </div>
+  </div>
+
+  {% if lewat %}
+    <div class="info-kadaluarsa">
+      <span style="font-size: 1.2rem;">⏰</span>
+      <div>
+        <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 4px;">Slot jadwal sudah lewat</h3>
+        <p class="muted" style="margin-bottom: 8px;">{{ pesan }}</p>
+        <a href="{{ url_for('konsultasi.baru') }}" class="btn btn-sm btn-outline">Pilih Slot Lain</a>
+      </div>
+    </div>
+  {% else %}
+    <div class="card form-card" style="max-width: 680px; border-color: var(--gray-300);">
+      <form method="post" action="{{ url_for('konsultasi.ajukan', id_jadwal=slot.id_jadwal) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field">
+          <label for="topik">Topik Konsultasi <span style="color: var(--gray-400);">*</span></label>
+          <input type="text" id="topik" name="topik" required minlength="3" maxlength="200"
+                 placeholder="Contoh: Konsultasi bab 1 skripsi, revisi proposal TA, atau bimbingan tugas besar"
+                 value="{{ request.form.get('topik', '') }}">
+          <p class="field-hint">Ringkas topik/materi yang ingin dibahas bersama dosen (minimal 3 karakter, maksimal 200).</p>
+        </div>
+
+        <div class="field">
+          <label for="keterangan">Keterangan / Pertanyaan Awal (Opsional)</label>
+          <textarea id="keterangan" name="keterangan" rows="5"
+                    placeholder="Jelaskan konteks atau hal-hal yang ingin Anda tanyakan agar dosen dapat mempersiapkan diri.">{{ request.form.get('keterangan', '') }}</textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-md">Kirim Pengajuan</button>
+          <a href="{{ url_for('konsultasi.baru') }}" class="btn btn-outline btn-md">Batal</a>
+        </div>
+      </form>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

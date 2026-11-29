@@ -35,6 +35,12 @@ class Jadwal(db.Model):
     )
 
     dosen = db.relationship("Dosen", back_populates="daftar_jadwal")
+    pengajuan = db.relationship(
+        "PengajuanKonsultasi",
+        back_populates="jadwal",
+        lazy="dynamic",
+        passive_deletes=True,
+    )
 
     __table_args__ = (
         db.Index("idx_jadwal_dosen_tanggal", "id_dosen", "tanggal"),

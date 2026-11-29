@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% from "_pengajuan_status.html" import pengajuan_status with context %}
+
+{% block title %}Detail Pengajuan #{{ p.id_pengajuan }} — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 80px;">
+  <div style="margin-bottom: 20px;">
+    <a href="{{ url_for('konsultasi.masuk') }}" class="btn btn-sm btn-ghost" style="padding-left: 0;">
+      ← Kembali ke Pengajuan Masuk
+    </a>
+  </div>
+
+  <div class="admin-head" style="margin-bottom: 24px;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <h1 class="admin-title" style="margin: 0;">Detail Pengajuan #{{ p.id_pengajuan }}</h1>
+        {{ pengajuan_status(p) }}
+      </div>
+      <p class="muted">Respon permohonan bimbingan berikut dengan Terima, Tolak, atau tawarkan Jadwal Alternatif.</p>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 24px;">
+    <!-- Informasi Pengajuan dari Mahasiswa -->
+    <div class="card" style="margin-bottom: 0; border-color: var(--gray-300);">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--gray-100); margin-bottom: 18px;">
+        <h2 style="font-size: 1.05rem; font-weight: 700;">Permohonan Mahasiswa</h2>
+        <span class="pill-tipe">dikirim {{ p.dibuat_pada.strftime('%d/%m/%Y %H:%M') if p.dibuat_pada else '—' }}</span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px;">
+        <div>
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px;">Mahasiswa</div>
+          <div style="font-weight: 700; color: var(--black);">{{ p.mahasiswa.user.nama }}</div>
+          <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--gray-600);">{{ p.mahasiswa.nim }}</div>
+          <div style="font-size: 0.85rem; color: var(--gray-600);">Angkatan {{ p.mahasiswa.angkatan }}</div>
+        </div>
+
+        <div>
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px;">Topik Konsultasi</div>
+          <div style="font-weight: 700; color: var(--black);">{{ p.topik }}</div>
+          {% if p.keterangan %}
+            <div style="font-size: 0.9rem; color: var(--gray-600); margin-top: 6px; white-space: pre-line;">{{ p.keterangan }}</div>
+          {% else %}
+            <div class="muted-dim" style="margin-top: 4px;">Tanpa keterangan tambahan.</div>
+          {% endif %}
+        </div>
+
+        <div>
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px;">Slot Jadwal Diminta</div>
+          <div style="font-weight: 700; color: var(--black);">{{ p.jadwal.tanggal_format }}</div>
+          <div style="color: var(--gray-700);">🕐 {{ p.jadwal.jam_format }} WITA</div>
+          <div style="color: var(--gray-700);">📍 {{ p.jadwal.lokasi }}</div>
+          <div style="margin-top: 6px;">
+            <a href="{{ url_for('jadwal.detail_dosen', id_user=p.jadwal.id_dosen) }}" class="btn btn-sm btn-ghost" style="padding-left: 0;">Profil Dosen →</a>
+          </div>
+        </div>
+      </div>
+
+      {% if p.status_pengajuan == 'menunggu_konfirmasi_alternatif' and p.jadwal_alternatif %}
+        <div style="margin-top: 18px; background: var(--gray-100); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 14px 16px;">
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px;">Jadwal Alternatif yang Ditawarkan</div>
+          <div style="font-weight: 700; color: var(--black);">{{ p.jadwal_alternatif }}</div>
+          {% if p.catatan_dosen %}<div style="font-size: 0.9rem; color: var(--gray-600); margin-top: 6px;">{{ p.catatan_dosen }}</div>{% endif %}
+          <div class="muted-dim" style="margin-top: 8px;">Menunggu konfirmasi mahasiswa.</div>
+        </div>
+      {% endif %}
+
+      {% if p.status_pengajuan == 'ditolak' and p.catatan_dosen %}
+        <div style="margin-top: 18px; background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius-sm); padding: 14px 16px;">
+          <div style="font-size: 0.78rem; font-weight: 700; color: #991b1b; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px;">Alasan Penolakan</div>
+          <div style="font-size: 0.92rem; color: #7f1d1d;">{{ p.catatan_dosen }}</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Panel Aksi Dosen -->
+  {% if p.status_pengajuan == 'menunggu' %}
+    <div class="card" style="margin-bottom: 0; border-color: var(--gray-300);">
+      <h2 style="font-size: 1rem; font-weight: 700; padding-bottom: 12px; border-bottom: 1px solid var(--gray-100); margin-bottom: 18px;">
+        Respons Pengajuan (FR-09 / FR-10)
+      </h2>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px;">
+        <form method="post" action="{{ url_for('konsultasi.terima', id_pengajuan=p.id_pengajuan) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary btn-block">✓ Terima Pengajuan</button>
+          <p class="field-hint" style="text-align: center; margin-top: 8px;">Kunci slot jadwal sesuai permintaan mahasiswa.</p>
+        </form>
+
+        <form method="post" action="{{ url_for('konsultasi.alternatif', id_pengajuan=p.id_pengajuan) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline btn-block">⇄ Tawarkan Jadwal Alternatif</button>
+          <p class="field-hint" style="text-align: center; margin-top: 8px;">Usulkan waktu/lokasi pengganti yang cocok.</p>
+        </form>
+
+        <div>
+          <form method="post" action="{{ url_for('konsultasi.tolak', id_pengajuan=p.id_pengajuan) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="alasan" style="font-size: 0.82rem; font-weight: 600; color: var(--gray-700);">Alasan penolakan <span style="color: var(--gray-400);">*</span></label>
+            <textarea id="alasan" name="alasan" rows="2" required minlength="5"
+                      placeholder="Contoh: jadwal berdekatan dengan sesi kuliah, topik di luar bidang keahlian"
+                      style="width: 100%; margin-top: 6px; margin-bottom: 10px;"></textarea>
+            <button type="submit" class="btn btn-danger btn-block">✕ Tolak Pengajuan</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  {% elif p.status_pengajuan == 'diterima' %}
+    <div class="card" style="margin-bottom: 0; border-color: var(--gray-300);">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <h2 style="font-size: 1rem; font-weight: 700; margin-bottom: 4px;">Pengajuan telah diterima ✓</h2>
+          <p class="muted" style="margin-bottom: 0; font-size: 0.9rem;">Slot jadwal kini berstatus Terisi. Setelah sesi berlangsung, tandai konsultasi ini sebagai selesai.</p>
+        </div>
+        <form method="post" action="{{ url_for('konsultasi.tandai_selesai', id_pengajuan=p.id_pengajuan) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary btn-md">✓ Tandai Selesai</button>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <div class="card" style="margin-bottom: 0; border-color: var(--gray-300); background: var(--gray-50);">
+      <p class="muted" style="margin-bottom: 0;">Pengajuan ini berstatus <strong>{{ p.status_label }}</strong> dan bukan lagi dalam antrean respons dosen.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

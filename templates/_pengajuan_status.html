@@ -1,0 +1,5 @@
+{% macro pengajuan_status(p) %}
+  {%- set label = p.status_label -%}
+  {%- set css = p.status_css -%}
+  <span class="pill-pengajuan {{ css }}">{{ label }}</span>
+{% endmacro %}

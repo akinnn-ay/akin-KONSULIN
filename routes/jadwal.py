@@ -21,7 +21,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import or_
 
 from extensions import db
-from models import Dosen, Jadwal, User
+from models import Dosen, Jadwal, PengajuanKonsultasi, User
 from utils.activity import catat_aktivitas
 
 jadwal_bp = Blueprint("jadwal", __name__, url_prefix="/jadwal")
@@ -347,6 +347,17 @@ def hapus(id_jadwal):
 
     if current_user.role != "admin" and item.id_dosen != current_user.id_user:
         flash("Anda tidak memiliki izin menghapus jadwal ini.", "danger")
+        return redirect(url_for("jadwal.kelola"))
+
+    ada_pengajuan = db.session.query(PengajuanKonsultasi.id_pengajuan).filter_by(
+        id_jadwal=item.id_jadwal
+    ).first()
+    if ada_pengajuan:
+        flash(
+            "Slot jadwal tidak dapat dihapus karena masih terkait pengajuan konsultasi. "
+            "Selesaikan/tolak pengajuan terlebih dahulu.",
+            "danger",
+        )
         return redirect(url_for("jadwal.kelola"))
 
     tgl_info = item.tanggal_format

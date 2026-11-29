@@ -25,6 +25,12 @@ class Mahasiswa(db.Model):
         back_populates="mahasiswa_bimbingan",
         foreign_keys=[id_dosen_pa]
     )
+    pengajuan = db.relationship(
+        "PengajuanKonsultasi",
+        back_populates="mahasiswa",
+        lazy="dynamic",
+        passive_deletes=True,
+    )
 
     def __repr__(self):
         return f"<Mahasiswa {self.nim}>"
