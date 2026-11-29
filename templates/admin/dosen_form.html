@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Ubah' if item else 'Tambah' }} Dosen — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+  <div class="container">
+    {% include "admin/_admin_nav.html" %}
+
+    <div class="admin-head">
+      <div>
+        <h1 class="admin-title">{{ 'Ubah Data' if item else 'Tambah Data' }} Dosen</h1>
+        <p class="muted">
+          {% if item %}
+            NIP <strong>{{ item.nip }}</strong> · akun terkait: {{ item.user.email }}
+          {% else %}
+            Akun dosen (email + kata sandi) akan dibuat bersamaan dengan data berikut.
+          {% endif %}
+        </p>
+      </div>
+      <a href="{{ url_for('admin.dosen') }}" class="btn btn-ghost btn-md">← Kembali</a>
+    </div>
+
+    <div class="card form-card">
+      <form method="post" action="{{ url_for('admin.dosen_edit', id_user=item.id_user) if item else url_for('admin.dosen_tambah') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="nama">Nama Lengkap &amp; Gelar</label>
+            <input type="text" id="nama" name="nama" required minlength="3"
+                   placeholder="Contoh: Dr. Ilham Julian Efendi, S.T., M.T."
+                   value="{{ request.form.get('nama', item.user.nama if item else '') }}">
+          </div>
+          <div class="field">
+            <label for="nip">NIP / NIDN</label>
+            <input type="text" id="nip" name="nip" required minlength="5"
+                   placeholder="Contoh: 198507152010121001"
+                   value="{{ request.form.get('nip', item.nip if item else '') }}">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="email">Alamat Email</label>
+            <input type="email" id="email" name="email" required
+                   placeholder="contoh: ilham@uho.ac.id"
+                   value="{{ request.form.get('email', item.user.email if item else '') }}">
+          </div>
+          <div class="field">
+            <label for="bidang_keahlian">Bidang Keahlian / Peminatan</label>
+            <input type="text" id="bidang_keahlian" name="bidang_keahlian"
+                   placeholder="Contoh: Rekayasa Perangkat Lunak"
+                   value="{{ request.form.get('bidang_keahlian', item.bidang_keahlian if item else '') }}">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Kata Sandi Akun</label>
+          <input type="password" id="password" name="password" {% if not item %}minlength="6"{% endif %}
+                 placeholder="{{ 'Kosongkan jika tidak diubah' if item else 'Kosongkan untuk kata sandi bawaan: konsulin123' }}">
+          {% if not item %}
+            <p class="field-hint">Kata sandi bawaan: <code>konsulin123</code> — beri tahu dosen untuk segera menggantinya.</p>
+          {% endif %}
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-md">
+            {{ 'Simpan Perubahan' if item else 'Tambah Dosen' }}
+          </button>
+          <a href="{{ url_for('admin.dosen') }}" class="btn btn-outline btn-md">Batal</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

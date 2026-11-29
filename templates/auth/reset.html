@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Buat Kata Sandi Baru — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="container">
+    <div class="card auth-card">
+      <div class="auth-header" style="text-align: center; margin-bottom: 24px;">
+        <span class="brand-icon" style="margin: 0 auto 12px; width: 40px; height: 40px; font-size: 1.1rem;">K</span>
+        <h1 class="card-title">Buat Kata Sandi Baru</h1>
+        <p class="muted">Silakan masukkan kata sandi baru untuk akun Anda.</p>
+      </div>
+
+      <form method="post" action="{{ url_for('auth.reset_password', token=token) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field">
+          <label for="password">Kata Sandi Baru</label>
+          <input type="password" id="password" name="password" placeholder="Minimal 6 karakter" required minlength="6">
+        </div>
+
+        <div class="field">
+          <label for="konfirmasi_password">Konfirmasi Kata Sandi Baru</label>
+          <input type="password" id="konfirmasi_password" name="konfirmasi_password" placeholder="Ulangi kata sandi baru" required minlength="6">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-md">Simpan Kata Sandi</button>
+      </form>
+
+      <p class="auth-links">
+        <a href="{{ url_for('auth.login') }}">Batal dan kembali ke halaman masuk</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

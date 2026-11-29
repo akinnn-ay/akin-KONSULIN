@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}KonsulIn — Sistem Informasi Konsultasi Akademik{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="{{ url_for('home') }}">
+        <span class="brand-icon">K</span>
+        <span class="brand-text">Konsul<strong>In</strong></span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="{{ url_for('home') }}" class="nav-link">Beranda</a>
+        <a href="{{ url_for('home') }}#fitur" class="nav-link">Fitur</a>
+        <a href="{{ url_for('home') }}#peran" class="nav-link">Peran</a>
+        <a href="{{ url_for('home') }}#alur" class="nav-link">Alur</a>
+      </nav>
+
+      <div class="nav-actions">
+        {% if current_user.is_authenticated %}
+          <div class="user-greeting">
+            <span class="user-name">{{ current_user.nama }}</span>
+            <span class="role-badge role-{{ current_user.role }}">{{ current_user.role|capitalize }}</span>
+          </div>
+          <a href="{{ url_for('auth.dashboard') }}" class="btn btn-sm btn-outline">Dashboard</a>
+          <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-ghost">Keluar</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-ghost">Masuk</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-sm btn-primary">Daftar</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    {% include "_flash.html" %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <div class="brand footer-brand">
+          <span class="brand-icon">K</span>
+          <span class="brand-text">Konsul<strong>In</strong></span>
+        </div>
+        <p class="footer-desc">
+          Sistem Informasi Pengajuan dan Penjadwalan Konsultasi Akademik Mahasiswa Berbasis Web.
+        </p>
+        <p class="footer-sub">
+          Program Studi Ilmu Komputer · FMIPA<br>
+          Universitas Halu Oleo, Kendari
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-title">Navigasi</h4>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('home') }}">Beranda</a></li>
+          <li><a href="{{ url_for('home') }}#fitur">Pilar Solusi</a></li>
+          <li><a href="{{ url_for('home') }}#peran">Peran Pengguna</a></li>
+          <li><a href="{{ url_for('home') }}#alur">Alur Konsultasi</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-title">Akses Akun</h4>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('auth.login') }}">Masuk Sistem</a></li>
+          <li><a href="{{ url_for('auth.register') }}">Daftar Mahasiswa</a></li>
+          <li><a href="{{ url_for('auth.lupa_password') }}">Lupa Kata Sandi</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-title">Tentang Proyek</h4>
+        <p class="footer-desc">
+          Tugas Besar Rekayasa Perangkat Lunak Kelompok 1.<br>
+          Dosen Pengampu: Ilham Julian Efendi, S.T., M.T.
+        </p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <p>&copy; {{ current_year }} KonsulIn · Hak cipta dilindungi.</p>
+        <p class="footer-mono">Tema visual monokrom konsisten</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

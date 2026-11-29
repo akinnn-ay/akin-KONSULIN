@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Buat Akun Pengguna — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+  <div class="container">
+    {% include "admin/_admin_nav.html" %}
+
+    <div class="admin-head">
+      <div>
+        <h1 class="admin-title">Buat Akun Pengguna</h1>
+        <p class="muted">Admin dapat membuatkan akun <strong>Dosen</strong> atau <strong>Admin</strong> baru.</p>
+      </div>
+      <a href="{{ url_for('admin.akun') }}" class="btn btn-ghost btn-md">← Kembali</a>
+    </div>
+
+    <div class="card form-card" style="max-width: 620px;">
+      <form method="post" action="{{ url_for('admin.akun_tambah') }}" id="form-akun">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field">
+          <label for="role">Peran Akun</label>
+          <select id="role" name="role" required>
+            <option value="dosen" {% if request.form.get('role') != 'admin' %}selected{% endif %}>Dosen</option>
+            <option value="admin" {% if request.form.get('role') == 'admin' %}selected{% endif %}>Admin</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="nama">Nama Lengkap &amp; Gelar</label>
+          <input type="text" id="nama" name="nama" required minlength="3"
+                 placeholder="Contoh: Dr. Nama Dosen, S.T., M.T."
+                 value="{{ request.form.get('nama', '') }}">
+        </div>
+
+        <div class="field">
+          <label for="email">Alamat Email</label>
+          <input type="email" id="email" name="email" required
+                 placeholder="contoh: nama@uho.ac.id"
+                 value="{{ request.form.get('email', '') }}">
+        </div>
+
+        <!-- Kolom khusus Dosen -->
+        <div id="fields-dosen">
+          <div class="grid-2">
+            <div class="field">
+              <label for="nip">NIP / NIDN</label>
+              <input type="text" id="nip" name="nip" required minlength="5"
+                     placeholder="Contoh: 198507152010121001"
+                     value="{{ request.form.get('nip', '') }}">
+            </div>
+            <div class="field">
+              <label for="bidang_keahlian">Bidang Keahlian</label>
+              <input type="text" id="bidang_keahlian" name="bidang_keahlian"
+                     placeholder="Contoh: Rekayasa Perangkat Lunak"
+                     value="{{ request.form.get('bidang_keahlian', '') }}">
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Kata Sandi Awal</label>
+          <input type="password" id="password" name="password"
+                 placeholder="Kosongkan untuk kata sandi bawaan: konsulin123">
+          <p class="field-hint">Kata sandi bawaan: <code>konsulin123</code> — pengguna disarankan menggantinya saat pertama masuk.</p>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-md">Buat Akun</button>
+          <a href="{{ url_for('admin.akun') }}" class="btn btn-outline btn-md">Batal</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const roleSelect = document.getElementById("role");
+    const fieldsDosen = document.getElementById("fields-dosen");
+    const inputNip = document.getElementById("nip");
+
+    function perbaruiPeran() {
+      const isDosen = roleSelect.value === "dosen";
+      fieldsDosen.style.display = isDosen ? "block" : "none";
+      if (isDosen) {
+        inputNip.setAttribute("required", "required");
+      } else {
+        inputNip.removeAttribute("required");
+      }
+    }
+
+    roleSelect.addEventListener("change", perbaruiPeran);
+    perbaruiPeran();
+  });
+</script>
+{% endblock %}

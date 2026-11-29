@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block title %}KonsulIn — Sistem Informasi Konsultasi Akademik FMIPA UHO{% endblock %}
+
+{% block content %}
+<!-- ====================================================
+     HERO SECTION
+     ==================================================== -->
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div class="hero-text">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        <span>Prodi Ilmu Komputer · FMIPA Universitas Halu Oleo</span>
+      </div>
+      <h1 class="hero-title">
+        Konsultasi Akademik Lebih Teratur, Mudah, & Terpusat.
+      </h1>
+      <p class="hero-subtitle">
+        KonsulIn mempermudah mahasiswa melihat ketersediaan jadwal dosen, mengajukan konsultasi akademik secara daring, serta memantau status persetujuan secara transparan.
+      </p>
+
+      <div class="hero-actions">
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('auth.dashboard') }}" class="btn btn-lg btn-primary">
+            Buka Dashboard {{ current_user.role|capitalize }} &rarr;
+          </a>
+        {% else %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-lg btn-primary">
+            Daftar Mahasiswa &rarr;
+          </a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-lg btn-outline">
+            Masuk Sistem
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="hero-meta">
+        <div class="meta-item">
+          <strong>3 Peran</strong>
+          <span>Mahasiswa · Dosen · Admin</span>
+        </div>
+        <div class="meta-divider"></div>
+        <div class="meta-item">
+          <strong>Real-Time</strong>
+          <span>Status & Riwayat Terpusat</span>
+        </div>
+        <div class="meta-divider"></div>
+        <div class="meta-item">
+          <strong>Resmi</strong>
+          <span>Prodi Ilmu Komputer UHO</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="mockup-card">
+        <div class="mockup-header">
+          <div class="mockup-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <span class="mockup-tag">Sistem Penjadwalan Aktif</span>
+        </div>
+
+        <div class="mockup-body">
+          <div class="consultation-preview">
+            <div class="preview-top">
+              <span class="status-pill status-approved">● Diterima Dosen</span>
+              <span class="preview-id">#KS-2026-081</span>
+            </div>
+
+            <h3 class="preview-title">Konsultasi Proposal Skripsi & Topik Riset</h3>
+
+            <div class="preview-info-list">
+              <div class="info-row">
+                <span class="info-label">Dosen:</span>
+                <span class="info-val">Dr. Nama Dosen Pembimbing, M.Kom.</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Mahasiswa:</span>
+                <span class="info-val">Mahasiswa KonsulIn (D031191001)</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Waktu:</span>
+                <span class="info-val">Senin, 09.30 – 10.30 WITA</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Lokasi:</span>
+                <span class="info-val">Ruang Dosen Ilmu Komputer Lt. 2</span>
+              </div>
+            </div>
+
+            <div class="preview-timeline">
+              <div class="tl-step completed">
+                <div class="tl-dot">✓</div>
+                <span>Diajukan</span>
+              </div>
+              <div class="tl-line active"></div>
+              <div class="tl-step active">
+                <div class="tl-dot">●</div>
+                <span>Diterima</span>
+              </div>
+              <div class="tl-line"></div>
+              <div class="tl-step">
+                <div class="tl-dot">○</div>
+                <span>Konsultasi</span>
+              </div>
+              <div class="tl-line"></div>
+              <div class="tl-step">
+                <div class="tl-dot">○</div>
+                <span>Selesai</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mockup-footer">
+          <span>Notifikasi status otomatis masuk ke dashboard pengguna</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================
+     SECTION 4 PILAR SOLUSI
+     ==================================================== -->
+<section id="fitur" class="section section-bordered">
+  <div class="container">
+    <div class="section-head text-center">
+      <span class="section-kicker">Pilar Solusi</span>
+      <h2 class="section-title">Mengatasi 4 Masalah Utama Konsultasi Konvensional</h2>
+      <p class="section-desc">
+        Proses bimbingan akademik kini dirancang terstruktur, menghindari miskomunikasi jadwal dan memudahkan pelacakan riwayat bimbingan.
+      </p>
+    </div>
+
+    <div class="grid-4">
+      <div class="feature-card">
+        <div class="feature-num">01</div>
+        <h3 class="feature-title">Pengajuan Daring</h3>
+        <p class="feature-desc">
+          Mahasiswa mengajukan jadwal dan topik konsultasi secara langsung melalui sistem tanpa perlu mengirim pesan manual berulang-ulang.
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-num">02</div>
+        <h3 class="feature-title">Penjadwalan Jelas</h3>
+        <p class="feature-desc">
+          Informasi slot waktu, hari kerja, dan ketersediaan dosen tersaji secara transparan sehingga meminimalisir potensi bentrok jadwal.
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-num">03</div>
+        <h3 class="feature-title">Pemantauan Status</h3>
+        <p class="feature-desc">
+          Status pengajuan (Menunggu, Diterima, Ditolak, atau Alternatif) dapat dipantau langsung setiap saat dengan notifikasi yang jelas.
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-num">04</div>
+        <h3 class="feature-title">Pencatatan Riwayat</h3>
+        <p class="feature-desc">
+          Dokumentasi, saran, dan catatan bimbingan dari dosen tersimpan rapi dan terpusat untuk keperluan evaluasi kemajuan akademik.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================
+     SECTION 3 PERAN PENGGUNA
+     ==================================================== -->
+<section id="peran" class="section section-alt">
+  <div class="container">
+    <div class="section-head text-center">
+      <span class="section-kicker">Peran Pengguna</span>
+      <h2 class="section-title">Terintegrasi untuk Tiga Peran Berbeda</h2>
+      <p class="section-desc">
+        Setiap peran memiliki hak akses dan antarmuka khusus untuk memastikan alur kerja berjalan efektif dan aman.
+      </p>
+    </div>
+
+    <div class="grid-3">
+      <div class="role-card">
+        <div class="role-card-header">
+          <span class="role-pill">Mahasiswa</span>
+          <h3 class="role-title">Mahasiswa Akademik</h3>
+        </div>
+        <p class="role-desc">
+          Memudahkan mahasiswa merencanakan bimbingan skripsi, tugas akhir, maupun konsultasi akademik berkala.
+        </p>
+        <ul class="role-features">
+          <li>Melihat profil dan ketersediaan jadwal dosen</li>
+          <li>Mengajukan konsultasi beserta topik pembahasan</li>
+          <li>Memantau status respons dosen secara real-time</li>
+          <li>Melihat riwayat dan arsip catatan konsultasi</li>
+        </ul>
+      </div>
+
+      <div class="role-card role-card-featured">
+        <div class="role-card-header">
+          <span class="role-pill">Dosen</span>
+          <h3 class="role-title">Dosen Pembimbing</h3>
+        </div>
+        <p class="role-desc">
+          Memberikan dosen kendali penuh atas waktu konsultasi dengan mahasiswa tanpa mengganggu kegiatan tridharma lainnya.
+        </p>
+        <ul class="role-features">
+          <li>Mengatur kuota dan jadwal konsultasi mingguan</li>
+          <li>Menerima atau menolak pengajuan yang masuk</li>
+          <li>Memberikan rekomendasi jadwal alternatif jika bentrok</li>
+          <li>Mencatat evaluasi dan hasil konsultasi mahasiswa</li>
+        </ul>
+      </div>
+
+      <div class="role-card">
+        <div class="role-card-header">
+          <span class="role-pill">Admin</span>
+          <h3 class="role-title">Administrator Sistem</h3>
+        </div>
+        <p class="role-desc">
+          Menjaga integritas data master dan memonitor kelancaran seluruh aktivitas operasional sistem konsultasi.
+        </p>
+        <ul class="role-features">
+          <li>Mengelola data master mahasiswa dan dosen</li>
+          <li>Mengelola akun pengguna dan verifikasi pendaftaran</li>
+          <li>Memantau log aktivitas sistem (audit log)</li>
+          <li>Menjaga keamanan dan kelancaran basis data</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================
+     SECTION ALUR SISTEM (5 LANGKAH)
+     ==================================================== -->
+<section id="alur" class="section">
+  <div class="container">
+    <div class="section-head text-center">
+      <span class="section-kicker">Alur Kerja</span>
+      <h2 class="section-title">5 Langkah Mudah Melakukan Konsultasi</h2>
+      <p class="section-desc">
+        Dari proses pendaftaran hingga catatan hasil bimbingan terbit, semuanya dilakukan secara terstruktur.
+      </p>
+    </div>
+
+    <div class="steps-container">
+      <div class="step-card">
+        <div class="step-badge">1</div>
+        <h4 class="step-title">Masuk Akun</h4>
+        <p class="step-desc">Mahasiswa masuk menggunakan akun yang telah terdaftar dengan NIM dan kata sandi.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-badge">2</div>
+        <h4 class="step-title">Pilih Dosen & Jadwal</h4>
+        <p class="step-desc">Cari nama dosen pembimbing dan pilih slot tanggal serta jam yang masih tersedia.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-badge">3</div>
+        <h4 class="step-title">Kirim Pengajuan</h4>
+        <p class="step-desc">Isi topik permasalahan akademik yang hendak dikonsultasikan lalu kirim permohonan.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-badge">4</div>
+        <h4 class="step-title">Respons Dosen</h4>
+        <p class="step-desc">Dosen merespons: Terima jadwal, Tolak, atau berikan tawaran Jadwal Alternatif.</p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-badge">5</div>
+        <h4 class="step-title">Bimbingan & Riwayat</h4>
+        <p class="step-desc">Laksanakan sesi bimbingan. Seluruh catatan tersimpan permanen di menu riwayat.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================
+     SECTION CALL TO ACTION (CTA)
+     ==================================================== -->
+<section class="section-cta">
+  <div class="container">
+    <div class="cta-box">
+      <div class="cta-content">
+        <h2 class="cta-title">Siap Memulai Konsultasi Akademik Anda?</h2>
+        <p class="cta-desc">
+          Bergabunglah sekarang untuk proses bimbingan akademik yang lebih cepat, tertib, dan terdokumentasi dengan baik.
+        </p>
+      </div>
+      <div class="cta-actions">
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('auth.dashboard') }}" class="btn btn-lg btn-primary">
+            Masuk ke Dashboard Saya &rarr;
+          </a>
+        {% else %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-lg btn-primary">
+            Daftar Sekarang
+          </a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-lg btn-outline">
+            Masuk ke Akun
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "admin/_pagination.html" import pager with context %}
+
+{% block title %}Kelola Data Dosen — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+  <div class="container">
+    {% include "admin/_admin_nav.html" %}
+
+    <div class="admin-head">
+      <div>
+        <h1 class="admin-title">Kelola Data Dosen</h1>
+        <p class="muted">Tambah, ubah, dan hapus data dosen beserta akun pengguna terkait (UC-12 / FR-15).</p>
+      </div>
+      <a href="{{ url_for('admin.dosen_tambah') }}" class="btn btn-primary btn-md">+ Tambah Dosen</a>
+    </div>
+
+    <form method="get" action="{{ url_for('admin.dosen') }}" class="toolbar">
+      <div class="toolbar-filters">
+        <input type="search" name="q" value="{{ q }}" placeholder="Cari nama, email, atau NIP…" class="toolbar-input">
+        <button type="submit" class="btn btn-outline btn-md">Cari</button>
+        <a href="{{ url_for('admin.dosen') }}" class="btn btn-ghost btn-md">Reset</a>
+      </div>
+      <span class="table-count">{{ data.total }} dosen</span>
+    </form>
+
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>NIP</th>
+            <th>Nama Dosen</th>
+            <th>Email</th>
+            <th>Bidang Keahlian</th>
+            <th>Mahasiswa PA</th>
+            <th class="th-actions">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in data.items %}
+            <tr>
+              <td class="cell-mono">{{ item.nip }}</td>
+              <td>
+                <div class="cell-primary">{{ item.user.nama }}</div>
+                <div class="cell-sub">Akun: {{ 'aktif' if item.user.status_akun == 'aktif' else 'nonaktif' }}</div>
+              </td>
+              <td class="cell-mono">{{ item.user.email }}</td>
+              <td>{{ item.bidang_keahlian or '—' }}</td>
+              <td>{{ item.mahasiswa_bimbingan | length }} mahasiswa</td>
+              <td>
+                <div class="row-actions">
+                  <a href="{{ url_for('admin.dosen_edit', id_user=item.id_user) }}" class="btn btn-sm btn-outline">Ubah</a>
+                  <form method="post" action="{{ url_for('admin.dosen_hapus', id_user=item.id_user) }}"
+                        onsubmit="return confirm('Hapus dosen {{ item.user.nama }} ({{ item.nip }}) beserta akunnya?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <div class="empty-icon">◎</div>
+                  <p>Tidak ada data dosen yang cocok.</p>
+                  <a href="{{ url_for('admin.dosen_tambah') }}" class="btn btn-outline btn-sm">Tambah data sekarang</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {{ pager(data, 'admin.dosen', args={'q': q}) }}
+    </div>
+  </div>
+</div>
+{% endblock %}

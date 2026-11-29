@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar Akun — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="container">
+    <div class="card auth-card" style="max-width: 540px;">
+      <div class="auth-header" style="text-align: center; margin-bottom: 24px;">
+        <span class="brand-icon" style="margin: 0 auto 12px; width: 40px; height: 40px; font-size: 1.1rem;">K</span>
+        <h1 class="card-title">Daftar Akun Baru</h1>
+        <p class="muted">Pilih peran Anda dan lengkapi data diri untuk memulai.</p>
+      </div>
+
+      <form method="post" action="{{ url_for('auth.register') }}" id="register-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <!-- Pilihan Peran Pengguna (Segmented Control) -->
+        <label style="display: block; font-size: 0.88rem; font-weight: 600; color: var(--gray-800); margin-bottom: 8px;">
+          Pilih Peran Akun
+        </label>
+        <div class="role-tabs">
+          <div class="role-tab-item">
+            <input type="radio" id="role-mhs" name="role" value="mahasiswa" {% if selected_role == 'mahasiswa' %}checked{% endif %}>
+            <label for="role-mhs" class="role-tab-label">
+              <span>🎓</span> Mahasiswa
+            </label>
+          </div>
+          <div class="role-tab-item">
+            <input type="radio" id="role-dosen" name="role" value="dosen" {% if selected_role == 'dosen' %}checked{% endif %}>
+            <label for="role-dosen" class="role-tab-label">
+              <span>👨‍🏫</span> Dosen
+            </label>
+          </div>
+          <div class="role-tab-item">
+            <input type="radio" id="role-admin" name="role" value="admin" {% if selected_role == 'admin' %}checked{% endif %}>
+            <label for="role-admin" class="role-tab-label">
+              <span>🛡️</span> Admin
+            </label>
+          </div>
+        </div>
+
+        <!-- Kolom Identitas Umum -->
+        <div class="field">
+          <label for="nama">Nama Lengkap</label>
+          <input type="text" id="nama" name="nama" placeholder="Nama lengkap beserta gelar (jika ada)" required minlength="3" value="{{ request.form.get('nama', '') }}">
+        </div>
+
+        <div class="field">
+          <label for="email">Alamat Email</label>
+          <input type="email" id="email" name="email" placeholder="contoh: nama@uho.ac.id" required value="{{ request.form.get('email', '') }}">
+        </div>
+
+        <!-- Bagian Khusus: Mahasiswa -->
+        <div id="fields-mahasiswa" class="role-fields-group">
+          <div class="grid-2">
+            <div class="field">
+              <label for="nim">NIM Mahasiswa</label>
+              <input type="text" id="nim" name="nim" placeholder="Contoh: F1G121001" value="{{ request.form.get('nim', '') }}">
+            </div>
+            <div class="field">
+              <label for="angkatan">Tahun Angkatan</label>
+              <input type="number" id="angkatan" name="angkatan" placeholder="Contoh: 2024" min="2000" max="2100" value="{{ request.form.get('angkatan', current_year) }}">
+            </div>
+          </div>
+        </div>
+
+        <!-- Bagian Khusus: Dosen -->
+        <div id="fields-dosen" class="role-fields-group" style="display: none;">
+          <div class="field">
+            <label for="nip">NIP / NIDN Dosen</label>
+            <input type="text" id="nip" name="nip" placeholder="Nomor Induk Pegawai (contoh: 198501012010121001)" value="{{ request.form.get('nip', '') }}">
+          </div>
+          <div class="field">
+            <label for="bidang_keahlian">Bidang Keahlian / Peminatan</label>
+            <input type="text" id="bidang_keahlian" name="bidang_keahlian" placeholder="Contoh: Rekayasa Perangkat Lunak, Kecerdasan Buatan" value="{{ request.form.get('bidang_keahlian', '') }}">
+          </div>
+        </div>
+
+        <!-- Bagian Khusus: Admin -->
+        <div id="fields-admin" class="role-fields-group" style="display: none;">
+          <div class="role-info-note">
+            <strong>Akun Administrator:</strong> Akun ini memiliki kewenangan mengelola direktori mahasiswa, dosen, akun pengguna, serta audit aktivitas sistem.
+          </div>
+        </div>
+
+        <!-- Kolom Keamanan Sandi -->
+        <div class="field">
+          <label for="password">Kata Sandi</label>
+          <input type="password" id="password" name="password" placeholder="Minimal 6 karakter" required minlength="6">
+        </div>
+
+        <div class="field">
+          <label for="konfirmasi_password">Konfirmasi Kata Sandi</label>
+          <input type="password" id="konfirmasi_password" name="konfirmasi_password" placeholder="Ulangi kata sandi" required minlength="6">
+        </div>
+
+        <button type="submit" id="btn-submit" class="btn btn-primary btn-block btn-md">
+          Daftar Akun Mahasiswa
+        </button>
+      </form>
+
+      <p class="auth-links">
+        Sudah memiliki akun?
+        <a href="{{ url_for('auth.login') }}">Masuk di sini</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const roleRadios = document.querySelectorAll('input[name="role"]');
+    const fieldsMhs = document.getElementById("fields-mahasiswa");
+    const fieldsDosen = document.getElementById("fields-dosen");
+    const fieldsAdmin = document.getElementById("fields-admin");
+    const inputNim = document.getElementById("nim");
+    const inputAngkatan = document.getElementById("angkatan");
+    const inputNip = document.getElementById("nip");
+    const btnSubmit = document.getElementById("btn-submit");
+
+    function updateRoleView(role) {
+      if (role === "mahasiswa") {
+        fieldsMhs.style.display = "block";
+        fieldsDosen.style.display = "none";
+        fieldsAdmin.style.display = "none";
+
+        inputNim.setAttribute("required", "required");
+        inputAngkatan.setAttribute("required", "required");
+        inputNip.removeAttribute("required");
+
+        btnSubmit.textContent = "Daftar Akun Mahasiswa";
+      } else if (role === "dosen") {
+        fieldsMhs.style.display = "none";
+        fieldsDosen.style.display = "block";
+        fieldsAdmin.style.display = "none";
+
+        inputNim.removeAttribute("required");
+        inputAngkatan.removeAttribute("required");
+        inputNip.setAttribute("required", "required");
+
+        btnSubmit.textContent = "Daftar Akun Dosen";
+      } else if (role === "admin") {
+        fieldsMhs.style.display = "none";
+        fieldsDosen.style.display = "none";
+        fieldsAdmin.style.display = "block";
+
+        inputNim.removeAttribute("required");
+        inputAngkatan.removeAttribute("required");
+        inputNip.removeAttribute("required");
+
+        btnSubmit.textContent = "Daftar Akun Administrator";
+      }
+    }
+
+    roleRadios.forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        if (this.checked) {
+          updateRoleView(this.value);
+        }
+      });
+    });
+
+    // Inisialisasi tampilan awal sesuai role terpilih
+    const currentChecked = document.querySelector('input[name="role"]:checked');
+    if (currentChecked) {
+      updateRoleView(currentChecked.value);
+    }
+  });
+</script>
+{% endblock %}

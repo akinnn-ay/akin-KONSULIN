@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "admin/_pagination.html" import pager with context %}
+
+{% block title %}Log Aktivitas Sistem — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+  <div class="container">
+    {% include "admin/_admin_nav.html" %}
+
+    <div class="admin-head">
+      <div>
+        <h1 class="admin-title">Pantau Aktivitas Sistem</h1>
+        <p class="muted">Rekam jejak aktivitas pengguna dan proses sistem untuk audit (UC-14 / FR-16). Admin hanya memantau, tidak menyetujui konsultasi.</p>
+      </div>
+    </div>
+
+    <form method="get" action="{{ url_for('admin.aktivitas') }}" class="toolbar">
+      <div class="toolbar-filters">
+        <select name="tipe" class="toolbar-select">
+          <option value="">Semua Kategori</option>
+          {% for nilai, teks in tipe_label.items() %}
+            <option value="{{ nilai }}" {% if tipe == nilai %}selected{% endif %}>{{ teks }}</option>
+          {% endfor %}
+        </select>
+        <input type="search" name="q" value="{{ q }}" placeholder="Cari isi deskripsi aktivitas…" class="toolbar-input">
+        <button type="submit" class="btn btn-outline btn-md">Terapkan</button>
+        <a href="{{ url_for('admin.aktivitas') }}" class="btn btn-ghost btn-md">Reset</a>
+      </div>
+      <span class="table-count">{{ data.total }} aktivitas</span>
+    </form>
+
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Waktu</th>
+            <th>Pengguna</th>
+            <th>Kategori</th>
+            <th>Aksi</th>
+            <th>Deskripsi</th>
+            <th>IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in data.items %}
+            <tr>
+              <td class="cell-mono" style="white-space: nowrap;">{{ log.dibuat_pada.strftime('%d %b %Y %H:%M') }}</td>
+              <td>
+                {% if log.user %}
+                  <div class="cell-primary">{{ log.user.nama }}</div>
+                  <div class="cell-sub cell-mono">{{ log.user.email }}</div>
+                {% else %}
+                  <span class="muted-dim">Sistem</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="pill-tipe">{{ tipe_label.get(log.tipe_aktivitas, log.tipe_aktivitas) }}</span>
+              </td>
+              <td><span class="cell-mono">{{ log.aksi }}</span></td>
+              <td class="cell-desc">{{ log.deskripsi or '—' }}</td>
+              <td class="cell-mono">{{ log.alamat_ip or '—' }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <div class="empty-icon">◎</div>
+                  <p>Belum ada aktivitas yang tercatat (atau tidak cocok dengan filter).</p>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {{ pager(data, 'admin.aktivitas', args={'tipe': tipe, 'q': q}) }}
+    </div>
+  </div>
+</div>
+{% endblock %}

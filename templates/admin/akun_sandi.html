@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Atur Kata Sandi — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+  <div class="container">
+    {% include "admin/_admin_nav.html" %}
+
+    <div class="admin-head">
+      <div>
+        <h1 class="admin-title">Atur Ulang Kata Sandi</h1>
+        <p class="muted">Tetapkan kata sandi baru untuk akun <strong>{{ target.nama }}</strong> ({{ target.email }}).</p>
+      </div>
+      <a href="{{ url_for('admin.akun') }}" class="btn btn-ghost btn-md">← Kembali</a>
+    </div>
+
+    <div class="card form-card" style="max-width: 480px;">
+      <form method="post" action="{{ url_for('admin.akun_sandi', id_user=target.id_user) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field">
+          <label for="password">Kata Sandi Baru</label>
+          <input type="password" id="password" name="password" required minlength="6"
+                 placeholder="Minimal 6 karakter">
+        </div>
+
+        <div class="field">
+          <label for="konfirmasi_password">Konfirmasi Kata Sandi</label>
+          <input type="password" id="konfirmasi_password" name="konfirmasi_password" required minlength="6"
+                 placeholder="Ulangi kata sandi baru">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-md">Simpan Kata Sandi</button>
+          <a href="{{ url_for('admin.akun') }}" class="btn btn-outline btn-md">Batal</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
