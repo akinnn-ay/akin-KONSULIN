@@ -1,4 +1,4 @@
-"""Utilitas impor jadwal dosen dari file CSV (jadwal_dosen_11_2026.csv).
+"""Utilitas impor jadwal dosen dari file CSV (data/jadwal_dosen_11_2026.csv).
 
 Fungsi `impor_jadwal_csv` membaca data CSV, otomatis mendaftarkan akun dosen jika
 belum ada, dan memasukkan seluruh slot jadwal konsultasi ke database KonsulIn.
@@ -37,7 +37,11 @@ def _slug_email(nama: str, nip: str) -> str:
 def impor_jadwal_csv(csv_path: str = None) -> dict:
     """Impor jadwal dari file CSV ke database."""
     if not csv_path:
-        csv_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "jadwal_dosen_11_2026.csv")
+        csv_path = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),
+            "data",
+            "jadwal_dosen_11_2026.csv",
+        )
 
     if not os.path.exists(csv_path):
         raise FileNotFoundError(f"File CSV tidak ditemukan: {csv_path}")
