@@ -20,6 +20,13 @@ class Dosen(db.Model):
         back_populates="dosen_pa",
         foreign_keys="Mahasiswa.id_dosen_pa"
     )
+    daftar_jadwal = db.relationship(
+        "Jadwal",
+        back_populates="dosen",
+        cascade="all, delete-orphan",
+        order_by="Jadwal.tanggal.desc(), Jadwal.jam_mulai.asc()",
+        passive_deletes=True
+    )
 
     def __repr__(self):
         return f"<Dosen {self.nip}>"

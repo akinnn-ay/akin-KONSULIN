@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% from "_pagination.html" import pager with context %}
+
+{% block title %}Daftar Dosen &amp; Informasi — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 80px;">
+  <!-- Sub-Navigasi Modul 2 -->
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--gray-200);">
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <a href="{{ url_for('jadwal.index') }}" class="btn btn-sm btn-outline">
+        📅 Slot Jadwal Konsultasi
+      </a>
+      <a href="{{ url_for('jadwal.daftar_dosen') }}" class="btn btn-sm btn-primary">
+        👨‍🏫 Informasi &amp; Profil Dosen
+      </a>
+    </div>
+
+    {% if current_user.role == 'dosen' %}
+      <a href="{{ url_for('jadwal.kelola') }}" class="btn btn-sm btn-outline">
+        ⚙️ Kelola Jadwal Saya
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Header Halaman -->
+  <div class="admin-head" style="margin-bottom: 24px;">
+    <div>
+      <h1 class="admin-title">Daftar Dosen Pembimbing</h1>
+      <p class="muted">
+        Informasi profil dosen, bidang keahlian, dan ketersediaan bimbingan akademik di Program Studi Ilmu Komputer (FR-04 / UC-02).
+      </p>
+    </div>
+  </div>
+
+  <!-- Toolbar Pencarian & Filter -->
+  <form method="get" action="{{ url_for('jadwal.daftar_dosen') }}" class="toolbar" style="margin-bottom: 28px;">
+    <div class="toolbar-filters">
+      <input type="search" name="q" value="{{ q }}" placeholder="Cari nama, NIP, atau bidang keahlian…" class="toolbar-input" style="min-width: 280px;">
+
+      <select name="bidang" class="toolbar-select">
+        <option value="">Semua Bidang Keahlian</option>
+        {% for b in daftar_bidang %}
+          <option value="{{ b }}" {% if bidang == b %}selected{% endif %}>{{ b }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit" class="btn btn-outline btn-md">Cari</button>
+      <a href="{{ url_for('jadwal.daftar_dosen') }}" class="btn btn-ghost btn-md">Reset</a>
+    </div>
+
+    <span class="table-count">{{ data.total }} dosen terdaftar</span>
+  </form>
+
+  <!-- Grid Dosen -->
+  <div class="grid-3" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; margin-bottom: 32px;">
+    {% for d in data.items %}
+      {% set slot_aktif = d.daftar_jadwal | selectattr('status_jadwal', 'equalto', 'tersedia') | list | length %}
+      <div class="card" style="margin-bottom: 0; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border-color: var(--gray-300);">
+        <div>
+          <div style="display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px;">
+            <div style="width: 48px; height: 48px; border-radius: var(--radius-full); background: var(--gray-100); border: 1.5px solid var(--gray-300); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; color: var(--black); flex-shrink: 0;">
+              {{ d.user.nama[0] }}
+            </div>
+            <div>
+              <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--black); margin-bottom: 4px; line-height: 1.35;">
+                <a href="{{ url_for('jadwal.detail_dosen', id_user=d.id_user) }}" style="color: inherit; text-decoration: none;">
+                  {{ d.user.nama }}
+                </a>
+              </h3>
+              <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--gray-500);">
+                NIP: {{ d.nip }}
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; font-size: 0.88rem;">
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--gray-200); padding-bottom: 6px;">
+              <span style="color: var(--gray-500);">Bidang Keahlian:</span>
+              <span style="color: var(--black); font-weight: 600; text-align: right;">{{ d.bidang_keahlian or 'Ilmu Komputer' }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--gray-200); padding-bottom: 6px;">
+              <span style="color: var(--gray-500);">Kontak Email:</span>
+              <span style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--gray-800); text-align: right;">{{ d.user.email }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding-bottom: 2px;">
+              <span style="color: var(--gray-500);">Slot Konsultasi:</span>
+              {% if slot_aktif > 0 %}
+                <span class="pill-akun pill-aktif" style="font-size: 0.75rem; padding: 2px 8px;">{{ slot_aktif }} Slot Tersedia</span>
+              {% else %}
+                <span class="muted-dim" style="font-size: 0.8rem;">Belum ada slot aktif</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--gray-100); display: flex; justify-content: space-between; align-items: center;">
+          <a href="{{ url_for('jadwal.index', id_dosen=d.id_user) }}" class="btn btn-sm btn-ghost" style="padding-left: 0;">
+            Cek Jadwal ({{ d.daftar_jadwal | length }}) →
+          </a>
+          <a href="{{ url_for('jadwal.detail_dosen', id_user=d.id_user) }}" class="btn btn-sm btn-outline">
+            Profil Lengkap
+          </a>
+        </div>
+      </div>
+    {% else %}
+      <div style="grid-column: 1 / -1;">
+        <div class="empty-state card">
+          <div class="empty-icon">👨‍🏫</div>
+          <p>Tidak ada dosen yang cocok dengan pencarian.</p>
+          <a href="{{ url_for('jadwal.daftar_dosen') }}" class="btn btn-outline btn-sm">Reset Filter</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {{ pager(data, 'jadwal.daftar_dosen', args={'q': q, 'bidang': bidang}) }}
+</div>
+{% endblock %}

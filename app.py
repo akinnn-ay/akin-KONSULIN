@@ -7,7 +7,7 @@ from sqlalchemy import text
 
 from config import Config
 from extensions import csrf, db, login_manager
-from models import Admin, AktivitasSistem, Dosen, Mahasiswa, User
+from models import Admin, AktivitasSistem, Dosen, Jadwal, Mahasiswa, User
 from routes import register_blueprints
 
 app = Flask(__name__)
@@ -69,6 +69,23 @@ def create_admin(nama, email, password):
     db.session.add(Admin(id_user=user.id_user))
     db.session.commit()
     print(f"Admin dibuat: {email}")
+
+
+@app.cli.command("import-jadwal")
+@click.option("--file", "csv_file", default=None, help="Path ke file CSV jadwal")
+def cli_import_jadwal(csv_file):
+    """Impor jadwal dosen dari file CSV ke database (Modul 2)."""
+    from utils.jadwal_importer import impor_jadwal_csv
+
+    try:
+        hasil = impor_jadwal_csv(csv_file)
+        print("Impor Jadwal Berhasil:")
+        print(f"  Total baris CSV      : {hasil['total_baris']}")
+        print(f"  Dosen baru didaftarkan: {hasil['dosen_dibuat']}")
+        print(f"  Slot jadwal ditambahkan: {hasil['jadwal_ditambah']}")
+        print(f"  Slot jadwal dilewati (duplikat): {hasil['jadwal_dilewati']}")
+    except Exception as e:
+        print(f"Gagal mengimpor jadwal: {e}")
 
 
 if __name__ == "__main__":

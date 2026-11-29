@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Ubah' if item else 'Tambah' }} Slot Jadwal — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 80px;">
+  <div class="admin-head" style="margin-bottom: 24px;">
+    <div>
+      <h1 class="admin-title">{{ 'Ubah' if item else 'Tambah' }} Slot Jadwal Konsultasi</h1>
+      <p class="muted">
+        Tentukan tanggal, rentang jam, dan lokasi bimbingan yang dapat dipilih mahasiswa (FR-06 / UC-06).
+      </p>
+    </div>
+    <a href="{{ url_for('jadwal.kelola') }}" class="btn btn-ghost btn-md">← Kembali</a>
+  </div>
+
+  <div class="card form-card" style="max-width: 680px;">
+    <form method="post" action="{{ url_for('jadwal.edit', id_jadwal=item.id_jadwal) if item else url_for('jadwal.tambah') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field">
+        <label for="tanggal">Tanggal Konsultasi</label>
+        <input type="date" id="tanggal" name="tanggal" required
+               value="{{ request.form.get('tanggal', item.tanggal.strftime('%Y-%m-%d') if item else '') }}">
+        <p class="field-hint">Pilih tanggal pelaksanaan sesi konsultasi akademik.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="jam_mulai">Jam Mulai</label>
+          <input type="time" id="jam_mulai" name="jam_mulai" required
+                 value="{{ request.form.get('jam_mulai', item.jam_mulai.strftime('%H:%M') if item else '09:00') }}">
+        </div>
+        <div class="field">
+          <label for="jam_selesai">Jam Selesai</label>
+          <input type="time" id="jam_selesai" name="jam_selesai" required
+                 value="{{ request.form.get('jam_selesai', item.jam_selesai.strftime('%H:%M') if item else '10:30') }}">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="lokasi">Lokasi / Ruangan Konsultasi</label>
+        <input type="text" id="lokasi" name="lokasi" required minlength="3"
+               placeholder="Contoh: Gedung A Lt. 3 - Lab. Basis Data atau Online via Zoom"
+               value="{{ request.form.get('lokasi', item.lokasi if item else 'Ruang Dosen FMIPA') }}">
+        <p class="field-hint">Bisa berupa ruangan fisik di kampus atau tautan pertemuan daring.</p>
+      </div>
+
+      <div class="field">
+        <label for="status_jadwal">Status Ketersediaan Slot</label>
+        <select id="status_jadwal" name="status_jadwal" required>
+          <option value="tersedia" {% if request.form.get('status_jadwal', item.status_jadwal if item else 'tersedia') == 'tersedia' %}selected{% endif %}>
+            Tersedia (Buka untuk pengajuan mahasiswa)
+          </option>
+          <option value="terisi" {% if request.form.get('status_jadwal', item.status_jadwal if item else '') == 'terisi' %}selected{% endif %}>
+            Terisi (Sudah disetujui untuk sesi bimbingan)
+          </option>
+          <option value="nonaktif" {% if request.form.get('status_jadwal', item.status_jadwal if item else '') == 'nonaktif' %}selected{% endif %}>
+            Nonaktif (Tutup sementara)
+          </option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="catatan">Catatan / Topik / Keterangan Khusus (Opsional)</label>
+        <input type="text" id="catatan" name="catatan"
+               placeholder="Contoh: Konsultasi Proposal Skripsi, Pemrograman Seluler, atau bawa draf revisi"
+               value="{{ request.form.get('catatan', item.catatan if item else '') }}">
+        <p class="field-hint">Petunjuk bagi mahasiswa yang ingin memilih slot jadwal ini.</p>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-md">
+          {{ 'Simpan Perubahan' if item else 'Tambah Slot Jadwal' }}
+        </button>
+        <a href="{{ url_for('jadwal.kelola') }}" class="btn btn-outline btn-md">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

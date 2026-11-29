@@ -1,0 +1,21 @@
+﻿nip,tanggal,jam_mulai,jam_selesai,lokasi,status_jadwal,catatan
+DUMMY-NIP-002,2026-11-06,10:00,12:30,Gedung A Lt. 3 - Lab. Basis Data,Terjadwal,Pengolahan Citra Digital | Kelas: Angkatan 2024 | Dosen: Muhammad Riansyah Tohamba | Mata kuliah Angkatan 2024
+DUMMY-NIP-013,2026-11-06,10:00,12:30,Gedung A Lt. 3 - Lab. Basis Data,Terjadwal,Pengolahan Citra Digital | Kelas: Angkatan 2024 | Dosen: Budi Wijaya Rauf | Mata kuliah Angkatan 2024
+DUMMY-NIP-002,2026-11-26,15:00,17:30,Gedung B Lt. 1 - F1.1.03,Terjadwal,Komputasi Paralel dan Terdistribusi | Kelas: Angkatan 2024 | Dosen: Muhammad Riansyah Tohamba | Mata kuliah Angkatan 2024
+DUMMY-NIP-015,2026-11-03,07:30,10:00,Gedung A Lt. 3 - Lab. Basis Data,Terjadwal,Data Science | Kelas: Peminatan AI | Dosen: Ilham Julian Efendi | Mata kuliah Angkatan 2024
+DUMMY-NIP-013,2026-11-16,10:00,12:30,Gedung A Lt. 3 - Lab. Basis Data,Terjadwal,Data Mining | Kelas: Peminatan SI | Dosen: Budi Wijaya Rauf | Mata kuliah Angkatan 2024
+DUMMY-NIP-005,2026-11-17,15:30,17:30,Gedung A Lt. 3 - Lab. Basis Data,Terjadwal,Jaringan Komputer Lanjut | Kelas: Peminatan Jaringan | Dosen: La Surimi | Mata kuliah Angkatan 2024
+DUMMY-NIP-004,2026-11-13,19:00,21:30,Online via Zoom,Terjadwal,Big Data | Kelas: Gabung | Dosen: Ir. Subardin | Mata kuliah Angkatan 2024; jam selesai 21:30 merupakan asumsi karena tidak dicantumkan
+DUMMY-NIP-016,2026-11-13,19:00,21:30,Online via Zoom,Terjadwal,Big Data | Kelas: Gabung | Dosen: Gusti Arviana Rahman | Mata kuliah Angkatan 2024; jam selesai 21:30 merupakan asumsi karena tidak dicantumkan
+DUMMY-NIP-015,2026-11-04,07:30,10:00,Fakultas Teknik - Lab. Software Engineer,Terjadwal,Pemrograman Seluler | Kelas: Peminatan SI | Dosen: Ilham Julian Efendi | Mata kuliah Angkatan 2024
+DUMMY-NIP-017,2026-11-04,07:30,10:00,Fakultas Teknik - Lab. Software Engineer,Terjadwal,Pemrograman Seluler | Kelas: Peminatan SI | Dosen: Bambang Pramono | Mata kuliah Angkatan 2024
+DUMMY-NIP-001,2026-11-30,13:00,15:30,Gedung B Lt. 1 - F1.1.03,Terjadwal,Internet of Things | Kelas: Gabung | Dosen: Gunawan | Mata kuliah Angkatan 2024
+DUMMY-NIP-006,2026-11-09,15:30,17:30,Gedung B Lt. 1 - F1.1.03,Terjadwal,Manajemen Proyek Teknologi Informasi | Kelas: Gabung | Dosen: Ferdinand Murni Hamundu | Mata kuliah Angkatan 2024
+DUMMY-NIP-014,2026-11-13,07:00,10:00,Gedung B Lt. 1 - F1.1.03,Belum Tetap,Sistem Pakar | Kelas: Peminatan AI | Dosen: Dr. Andi Tenriawaru | Mata kuliah Angkatan 2024; jadwal masih akan diubah
+DUMMY-NIP-003,2026-11-10,08:00,10:00,Gedung A Lt. 3 - Lab. Basis Data,Dummy,Jadwal dummy acak | Dosen: Rifa'atus Shalihah | Perlu konfirmasi
+DUMMY-NIP-007,2026-11-30,13:00,16:00,Gedung B Lt. 1 - F1.1.03,Dummy,Jadwal dummy acak | Dosen: Dr. Lisnawati Rusmin | Perlu konfirmasi
+DUMMY-NIP-008,2026-11-30,13:00,15:00,Online via Zoom,Dummy,Jadwal dummy acak | Dosen: Arga Wiradarma | Perlu konfirmasi
+DUMMY-NIP-009,2026-11-04,13:00,15:00,Statistika 2,Dummy,Jadwal dummy acak | Dosen: Muhammad Arfan | Perlu konfirmasi
+DUMMY-NIP-010,2026-11-26,08:00,11:00,Statistika 2,Dummy,Jadwal dummy acak | Dosen: Harmin | Perlu konfirmasi
+DUMMY-NIP-011,2026-11-04,08:00,10:00,Gedung B Lt. 1 - F1.1.03,Dummy,Jadwal dummy acak | Dosen: Drs. Laode Saidi | Perlu konfirmasi
+DUMMY-NIP-012,2026-11-16,15:30,17:30,Gedung B Lt. 1 - F1.1.03,Dummy,Jadwal dummy acak | Dosen: Ali Mustopa | Perlu konfirmasi

@@ -20,9 +20,14 @@
 
       <nav class="nav-links">
         <a href="{{ url_for('home') }}" class="nav-link">Beranda</a>
-        <a href="{{ url_for('home') }}#fitur" class="nav-link">Fitur</a>
-        <a href="{{ url_for('home') }}#peran" class="nav-link">Peran</a>
-        <a href="{{ url_for('home') }}#alur" class="nav-link">Alur</a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('jadwal.index') }}" class="nav-link">Jadwal Dosen</a>
+          <a href="{{ url_for('jadwal.daftar_dosen') }}" class="nav-link">Daftar Dosen</a>
+        {% else %}
+          <a href="{{ url_for('home') }}#fitur" class="nav-link">Fitur</a>
+          <a href="{{ url_for('home') }}#peran" class="nav-link">Peran</a>
+          <a href="{{ url_for('home') }}#alur" class="nav-link">Alur</a>
+        {% endif %}
       </nav>
 
       <div class="nav-actions">

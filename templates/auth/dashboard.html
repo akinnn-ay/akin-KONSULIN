@@ -36,14 +36,14 @@
     </div>
 
     <div class="grid-4" style="margin-bottom: 36px;">
-      <div class="feature-card">
+      <a href="{{ url_for('jadwal.index') }}" class="feature-card" style="text-decoration: none;">
         <div class="feature-num">01</div>
         <h3 class="feature-title">Jadwal Dosen</h3>
         <p class="feature-desc">Cek ketersediaan slot hari dan jam dosen pembimbing.</p>
         <div style="margin-top: 16px;">
-          <span class="btn btn-sm btn-outline" style="pointer-events: none; opacity: 0.7;">Modul 2 (Segera)</span>
+          <span class="btn btn-sm btn-outline">Lihat Jadwal</span>
         </div>
-      </div>
+      </a>
 
       <div class="feature-card">
         <div class="feature-num">02</div>
@@ -80,14 +80,14 @@
     </div>
 
     <div class="grid-4" style="margin-bottom: 36px;">
-      <div class="feature-card">
+      <a href="{{ url_for('jadwal.kelola') }}" class="feature-card" style="text-decoration: none;">
         <div class="feature-num">01</div>
         <h3 class="feature-title">Kelola Jadwal</h3>
         <p class="feature-desc">Atur hari, jam, kuota, dan status ketersediaan konsultasi.</p>
         <div style="margin-top: 16px;">
-          <span class="btn btn-sm btn-outline" style="pointer-events: none; opacity: 0.7;">Modul 2 (Segera)</span>
+          <span class="btn btn-sm btn-outline">Kelola Jadwal</span>
         </div>
-      </div>
+      </a>
 
       <div class="feature-card">
         <div class="feature-num">02</div>
@@ -169,7 +169,7 @@
       <div>
         <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 4px;">Status Pengembangan Modul</h4>
         <p class="muted" style="margin-bottom: 0; font-size: 0.88rem;">
-          Modul Autentikasi (FR-01, FR-02, FR-03, Register, Reset Kata Sandi) dan Modul Administrasi (UC-11 s/d UC-14) telah selesai. Modul berikutnya (Modul 2: Jadwal Dosen dan Modul 3: Pengajuan Konsultasi) siap diimplementasikan.
+          Modul Autentikasi (Modul 1), Modul Informasi Dosen &amp; Jadwal (Modul 2), dan Modul Administrasi (Modul 5) telah selesai dan berfungsi penuh. Modul berikutnya (Modul 3: Pengajuan Konsultasi &amp; Modul 4: Riwayat/Notifikasi) siap diimplementasikan.
         </p>
       </div>
     </div>

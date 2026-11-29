@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Profil Dosen: {{ dosen.user.nama }} — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 80px;">
+  <!-- Tombol Navigasi Kembali -->
+  <div style="margin-bottom: 20px;">
+    <a href="{{ url_for('jadwal.daftar_dosen') }}" class="btn btn-sm btn-ghost" style="padding-left: 0;">
+      ← Kembali ke Daftar Dosen
+    </a>
+  </div>
+
+  <!-- Kartu Profil Dosen -->
+  <div class="card" style="margin-bottom: 32px; border-color: var(--gray-300);">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px;">
+      <div style="display: flex; gap: 20px; align-items: center;">
+        <div style="width: 72px; height: 72px; border-radius: var(--radius-full); background: var(--gray-100); border: 2px solid var(--gray-300); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 800; color: var(--black);">
+          {{ dosen.user.nama[0] }}
+        </div>
+        <div>
+          <h1 class="card-title" style="margin: 0 0 6px;">{{ dosen.user.nama }}</h1>
+          <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 0.9rem; color: var(--gray-600);">
+            <span>NIP: <strong style="font-family: var(--font-mono); color: var(--black);">{{ dosen.nip }}</strong></span>
+            <span>·</span>
+            <span>Email: <strong style="font-family: var(--font-mono); color: var(--black);">{{ dosen.user.email }}</strong></span>
+            <span>·</span>
+            <span class="role-badge role-dosen">Dosen Pembimbing</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: right;">
+        <span class="status-pill status-approved">Akun Dosen Aktif</span>
+        <div style="margin-top: 8px; font-size: 0.85rem; color: var(--gray-500);">
+          Bidang: <strong>{{ dosen.bidang_keahlian or 'Ilmu Komputer' }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bagian Slot Jadwal Konsultasi Dosen Ini -->
+  <div style="margin-bottom: 24px;">
+    <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--black); margin-bottom: 6px;">
+      Jadwal Konsultasi Tersedia ({{ jadwal_aktif | length }})
+    </h2>
+    <p class="muted">
+      Slot waktu yang sedang dibuka oleh {{ dosen.user.nama }} untuk permohonan bimbingan mahasiswa.
+    </p>
+  </div>
+
+  {% if jadwal_aktif %}
+    <div class="grid-3" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; margin-bottom: 40px;">
+      {% for j in jadwal_aktif %}
+        <div class="card" style="margin-bottom: 0; padding: 22px; border-color: var(--gray-300);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <span style="font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700; color: var(--gray-700);">
+              {{ j.tanggal_format }}
+            </span>
+            <span class="pill-akun pill-aktif">● Tersedia</span>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <div style="font-size: 1.25rem; font-weight: 800; color: var(--black);">
+              {{ j.jam_format }} <span style="font-size: 0.75rem; color: var(--gray-500);">WITA</span>
+            </div>
+            <div style="font-size: 0.88rem; color: var(--gray-700); margin-top: 4px;">
+              📍 {{ j.lokasi }}
+            </div>
+          </div>
+
+          {% if j.catatan %}
+            <div style="background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.8rem; color: var(--gray-700); line-height: 1.45; margin-bottom: 16px;">
+              {{ j.catatan }}
+            </div>
+          {% endif %}
+
+          <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--gray-100);">
+            {% if current_user.role == 'mahasiswa' %}
+              <button type="button" class="btn btn-primary btn-block btn-sm" onclick="alert('Slot jadwal dipilih: {{ dosen.user.nama }} ({{ j.tanggal_format }}, {{ j.jam_format }}).\n\nModul 3 (Pengajuan Konsultasi) siap dihubungkan!');">
+                Pilih Jadwal Ini
+              </button>
+            {% else %}
+              <span class="muted-dim" style="font-size: 0.82rem; display: block; text-align: center;">Hanya mahasiswa yang dapat mengajukan</span>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card empty-state" style="margin-bottom: 40px;">
+      <div class="empty-icon">📅</div>
+      <p>Saat ini belum ada slot jadwal konsultasi yang dibuka oleh dosen ini.</p>
+    </div>
+  {% endif %}
+
+  <!-- Riwayat Jadwal Dosen Lainnya jika ada -->
+  {% if riwayat_jadwal %}
+    <div style="margin-bottom: 18px;">
+      <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--gray-700); margin-bottom: 4px;">
+        Riwayat Jadwal Sebelumnya / Selesai
+      </h3>
+    </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Waktu</th>
+            <th>Lokasi</th>
+            <th>Status</th>
+            <th>Keterangan</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rj in riwayat_jadwal %}
+            <tr>
+              <td class="cell-mono">{{ rj.tanggal_format }}</td>
+              <td class="cell-mono">{{ rj.jam_format }}</td>
+              <td>{{ rj.lokasi }}</td>
+              <td>
+                <span class="pill-akun pill-nonaktif">{{ rj.status_jadwal|capitalize }}</span>
+              </td>
+              <td class="cell-sub">{{ rj.catatan or '—' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% from "_pagination.html" import pager with context %}
+
+{% block title %}Kelola Jadwal Konsultasi — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 80px;">
+  <!-- Header & Tombol Tambah -->
+  <div class="admin-head" style="margin-bottom: 24px;">
+    <div>
+      <h1 class="admin-title">Kelola Jadwal Konsultasi</h1>
+      <p class="muted">
+        Atur ketersediaan slot hari, jam, kuota, dan lokasi bimbingan Anda untuk mahasiswa (FR-06 / UC-06).
+      </p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <a href="{{ url_for('jadwal.index') }}" class="btn btn-outline btn-md">Lihat Tampilan Mahasiswa</a>
+      <a href="{{ url_for('jadwal.tambah') }}" class="btn btn-primary btn-md">+ Tambah Slot Jadwal</a>
+    </div>
+  </div>
+
+  <!-- Statistik Ringkas Jadwal Dosen -->
+  <div class="grid-3" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px;">
+    <div class="card" style="margin-bottom: 0; padding: 20px;">
+      <div style="font-size: 0.82rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em;">
+        Slot Tersedia
+      </div>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--black); margin-top: 6px;">
+        {{ total_tersedia }}
+      </div>
+      <div style="font-size: 0.8rem; color: #166534; margin-top: 4px;">● Siap diajukan mahasiswa</div>
+    </div>
+
+    <div class="card" style="margin-bottom: 0; padding: 20px;">
+      <div style="font-size: 0.82rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em;">
+        Slot Terisi
+      </div>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--black); margin-top: 6px;">
+        {{ total_terisi }}
+      </div>
+      <div style="font-size: 0.8rem; color: var(--gray-600); margin-top: 4px;">● Sesi bimbingan aktif</div>
+    </div>
+
+    <div class="card" style="margin-bottom: 0; padding: 20px;">
+      <div style="font-size: 0.82rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em;">
+        Nonaktif / Ditutup
+      </div>
+      <div style="font-size: 2rem; font-weight: 800; color: var(--gray-500); margin-top: 6px;">
+        {{ total_nonaktif }}
+      </div>
+      <div style="font-size: 0.8rem; color: var(--gray-500); margin-top: 4px;">● Tidak menerima pengajuan</div>
+    </div>
+  </div>
+
+  <!-- Filter Periode & Status -->
+  <form method="get" action="{{ url_for('jadwal.kelola') }}" class="toolbar" style="margin-bottom: 20px;">
+    <div class="toolbar-filters">
+      <select name="periode" class="toolbar-select">
+        <option value="semua" {% if periode == 'semua' %}selected{% endif %}>Semua Periode</option>
+        <option value="mendatang" {% if periode == 'mendatang' %}selected{% endif %}>Jadwal Mendatang</option>
+        <option value="lewat" {% if periode == 'lewat' %}selected{% endif %}>Jadwal Sudah Lewat</option>
+      </select>
+
+      <select name="status" class="toolbar-select">
+        <option value="">Semua Status</option>
+        <option value="tersedia" {% if status == 'tersedia' %}selected{% endif %}>Tersedia</option>
+        <option value="terisi" {% if status == 'terisi' %}selected{% endif %}>Terisi</option>
+        <option value="nonaktif" {% if status == 'nonaktif' %}selected{% endif %}>Nonaktif</option>
+      </select>
+
+      <button type="submit" class="btn btn-outline btn-md">Terapkan Filter</button>
+      <a href="{{ url_for('jadwal.kelola') }}" class="btn btn-ghost btn-md">Reset</a>
+    </div>
+
+    <span class="table-count">{{ data.total }} jadwal terdaftar</span>
+  </form>
+
+  <!-- Tabel Kelola Jadwal -->
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Tanggal Konsultasi</th>
+          <th>Waktu (WITA)</th>
+          <th>Lokasi / Ruangan</th>
+          <th>Status Slot</th>
+          <th>Catatan / Keterangan</th>
+          <th class="th-actions">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for j in data.items %}
+          <tr>
+            <td>
+              <div class="cell-primary">{{ j.tanggal_format }}</div>
+              <div class="cell-sub cell-mono">{{ j.tanggal.strftime('%Y-%m-%d') }}</div>
+            </td>
+            <td class="cell-mono" style="font-size: 0.95rem; font-weight: 700;">
+              {{ j.jam_format }}
+            </td>
+            <td>
+              <span>📍 {{ j.lokasi }}</span>
+            </td>
+            <td>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                {% if j.status_jadwal == 'tersedia' %}
+                  <span class="pill-akun pill-aktif">● Tersedia</span>
+                {% elif j.status_jadwal == 'terisi' %}
+                  <span class="pill-akun" style="background: var(--black); color: var(--white); border-color: var(--black);">● Terisi</span>
+                {% else %}
+                  <span class="pill-akun pill-nonaktif">● Nonaktif</span>
+                {% endif %}
+
+                <!-- Tombol Cepat Buka / Tutup Slot -->
+                {% if j.status_jadwal in ('tersedia', 'nonaktif') %}
+                  <form method="post" action="{{ url_for('jadwal.toggle_status', id_jadwal=j.id_jadwal) }}" style="display: inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-ghost" style="padding: 2px 6px; font-size: 0.72rem;" title="Klik untuk ubah cepat status">
+                      {{ 'Tutup' if j.status_jadwal == 'tersedia' else 'Buka' }}
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+            <td class="cell-desc">
+              {{ j.catatan or '—' }}
+            </td>
+            <td>
+              <div class="row-actions">
+                <a href="{{ url_for('jadwal.edit', id_jadwal=j.id_jadwal) }}" class="btn btn-sm btn-outline">
+                  Ubah
+                </a>
+                <form method="post" action="{{ url_for('jadwal.hapus', id_jadwal=j.id_jadwal) }}"
+                      onsubmit="return confirm('Hapus slot jadwal {{ j.tanggal_format }} ({{ j.jam_format }})?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-danger">
+                    Hapus
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <div class="empty-icon">📅</div>
+                <p>Belum ada slot jadwal yang Anda buat.</p>
+                <a href="{{ url_for('jadwal.tambah') }}" class="btn btn-primary btn-sm">+ Buat Slot Jadwal Pertama</a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {{ pager(data, 'jadwal.kelola', args={'periode': periode, 'status': status}) }}
+  </div>
+</div>
+{% endblock %}
