@@ -1,13 +1,12 @@
-from sqlalchemy.dialects.mysql import BIGINT
-
 from extensions import db
+from models.types import ID_TYPE
 
 
 class Admin(db.Model):
     __tablename__ = "admin"
 
     id_user = db.Column(
-        BIGINT(unsigned=True),
+        ID_TYPE,
         db.ForeignKey("users.id_user", ondelete="CASCADE", onupdate="CASCADE"),
         primary_key=True
     )

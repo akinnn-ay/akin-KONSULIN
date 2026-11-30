@@ -1,6 +1,5 @@
-from sqlalchemy.dialects.mysql import BIGINT
-
 from extensions import db
+from models.types import ID_TYPE
 
 # Enam status pengajuan konsultasi (selaras dengan DESIGN.md 2.2 & AUDIT doc)
 STATUS_PENGAJUAN = (
@@ -24,17 +23,17 @@ class PengajuanKonsultasi(db.Model):
     __tablename__ = "pengajuan_konsultasi"
 
     id_pengajuan = db.Column(
-        BIGINT(unsigned=True),
+        ID_TYPE,
         primary_key=True,
         autoincrement=True
     )
     id_mahasiswa = db.Column(
-        BIGINT(unsigned=True),
+        ID_TYPE,
         db.ForeignKey("mahasiswa.id_user", ondelete="CASCADE", onupdate="CASCADE"),
         nullable=False,
     )
     id_jadwal = db.Column(
-        BIGINT(unsigned=True),
+        ID_TYPE,
         db.ForeignKey("jadwal.id_jadwal", ondelete="RESTRICT", onupdate="CASCADE"),
         nullable=False,
     )

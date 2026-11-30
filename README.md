@@ -20,7 +20,7 @@ Acuan kebutuhan: dokumen RPL 1.docx (KF-01 sampai KF-16, UC-01 sampai UC-15).
 
 - Python Flask
 - HTML, CSS, JavaScript
-- MySQL
+- SQLite (bawaan, berbentuk file `data/konsulin.db`) / MySQL (opsional via `.env`)
 - Git dan GitHub
 - Tema antarmuka: hitam, putih, dan abu-abu
 
@@ -60,33 +60,22 @@ Prasyarat: Python 3, Git, dan MySQL (bisa lewat Laragon).
    pip install -r requirements.txt
    ```
 
-4. Salin `.env.example` menjadi `.env`, lalu sesuaikan kredensial MySQL/MariaDB lokal Anda (default Laragon/XAMPP: `DB_USER=root` dan `DB_PASSWORD=` kosong). **Jangan commit file `.env`.**
-
-   ```bash
-   # Windows (CMD/PowerShell)
-   copy .env.example .env
-
-   # Linux / Mac
-   cp .env.example .env
-   ```
-
-5. Buat database kosong bernama `tubes_rpl` di MySQL/MariaDB (lewat phpMyAdmin, HeidiSQL, atau terminal: `CREATE DATABASE tubes_rpl;`), lalu isi tabel & data awal dengan **salah satu** cara berikut:
-
-   - **Cara A — Otomatis lewat perintah Flask (direkomendasikan):**
-     ```bash
-     flask init-db
-     ```
-     Perintah ini otomatis membuat seluruh tabel, 3 akun demo, 16 dosen dari `data/jadwal_dosen_11_2026.csv`, serta slot jadwal demo.
-   - **Cara B — Impor file SQL manual (phpMyAdmin / HeidiSQL / CLI):**
-     Impor file `data/konsulin.sql` ke database `tubes_rpl`.
-
-6. Jalankan aplikasi:
+4. Jalankan aplikasi (database SQLite sudah tersedia sebagai file `data/konsulin.db` — **tidak perlu install XAMPP/Laragon/MySQL**):
 
    ```bash
    python app.py
    ```
 
    Lalu buka alamat yang tampil di terminal (umumnya http://127.0.0.1:5000).
+
+   > Jika file `data/konsulin.db` belum ada atau ingin mereset data awal ke kondisi bersih, hapus file `data/konsulin.db` lalu jalankan `flask init-db`.
+
+#### Opsional: Menggunakan MySQL / MariaDB (Laragon / XAMPP)
+
+Jika ingin memakai server MySQL/MariaDB lokal alih-alih file SQLite:
+1. Salin `.env.example` menjadi `.env`, ubah `DB_ENGINE=mysql`, dan sesuaikan `DB_USER` / `DB_PASSWORD`. **Jangan commit `.env`.**
+2. Buat database kosong `tubes_rpl` di MySQL/MariaDB.
+3. Isi tabel & data awal dengan `flask init-db` **atau** impor `data/konsulin.sql` lewat phpMyAdmin/HeidiSQL.
 
 ### Akun Demo Bawaan
 

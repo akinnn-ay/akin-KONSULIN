@@ -1,6 +1,5 @@
-from sqlalchemy.dialects.mysql import BIGINT
-
 from extensions import db
+from models.types import ID_TYPE
 
 
 class AktivitasSistem(db.Model):
@@ -9,12 +8,12 @@ class AktivitasSistem(db.Model):
     __tablename__ = "aktivitas_sistem"
 
     id_aktivitas = db.Column(
-        BIGINT(unsigned=True),
+        ID_TYPE,
         primary_key=True,
         autoincrement=True
     )
     id_user = db.Column(
-        BIGINT(unsigned=True),
+        ID_TYPE,
         db.ForeignKey("users.id_user", ondelete="SET NULL", onupdate="CASCADE"),
         nullable=True
     )

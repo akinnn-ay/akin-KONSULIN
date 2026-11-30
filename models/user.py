@@ -1,15 +1,15 @@
 from flask_login import UserMixin
-from sqlalchemy.dialects.mysql import BIGINT
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from extensions import db, login_manager
+from models.types import ID_TYPE
 
 
 class User(UserMixin, db.Model):
     __tablename__ = "users"
 
     id_user = db.Column(
-        BIGINT(unsigned=True),
+        ID_TYPE,
         primary_key=True,
         autoincrement=True
     )
