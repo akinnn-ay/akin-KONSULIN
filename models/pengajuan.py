@@ -61,6 +61,12 @@ class PengajuanKonsultasi(db.Model):
         uselist=False,
         passive_deletes=True,
     )
+    notifikasi = db.relationship(
+        "Notifikasi",
+        back_populates="pengajuan",
+        lazy="dynamic",
+        passive_deletes=True,
+    )
 
     __table_args__ = (
         db.Index("idx_pengajuan_mahasiswa", "id_mahasiswa"),

@@ -9,15 +9,14 @@
 
 ## 1. Ringkasan Eksekutif
 
-| Indikator                                | Nilai                                           |
-| ---------------------------------------- | ----------------------------------------------- |
-| Kebutuhan fungsional PRD                 | 16 (FR-01 s/d FR-16)                            |
-| FR **berfungsi penuh di branch `main`**  | **15 dari 16** (FR-01 s/d FR-10, FR-12 s/d FR-16) |
-| FR ditiadakan sesuai keputusan cakupan   | 1 (FR-11 — notifikasi tidak diperlukan)         |
-| Use case PRD (UC-01 s/d UC-15)           | 15                                              |
-| UC yang sudah berfungsi penuh di `main`  | **15 dari 15 (100%)**                           |
+| Indikator                                | Nilai                                   |
+| ---------------------------------------- | --------------------------------------- |
+| Kebutuhan fungsional PRD                 | 16 (FR-01 s/d FR-16)                    |
+| FR **berfungsi penuh di branch `main`**  | **16 dari 16 (100%)**                   |
+| Use case PRD (UC-01 s/d UC-15)           | 15                                      |
+| UC yang sudah berfungsi penuh di `main`  | **15 dari 15 (100%)**                   |
 
-**Kesimpulan:** seluruh 15 use case PRD (UC-01 s/d UC-15) dan seluruh modul utama (Autentikasi, Informasi Dosen & Jadwal, Pengajuan & Pengelolaan Konsultasi, Status & Riwayat Bimbingan, serta Administrasi Sistem) telah aktif di branch `main` dengan database SQLite file bawaan (`data/konsulin.db`) serta dual support MySQL. FR-11 (notifikasi) ditiadakan sesuai keputusan cakupan.
+**Kesimpulan:** seluruh 16 kebutuhan fungsional (FR-01 s/d FR-16) dan 15 use case PRD (UC-01 s/d UC-15) di 5 modul utama telah aktif penuh di branch `main` dengan database SQLite file bawaan (`data/konsulin.db`) serta dual support MySQL.
 
 ---
 
@@ -58,7 +57,7 @@ Status:
 
 | ID    | Kebutuhan                          | UC    | Status | Bukti di kode                                                        | Catatan                                       |
 | ----- | ---------------------------------- | ----- | ------ | -------------------------------------------------------------------- | --------------------------------------------- |
-| FR-11 | Sistem menampilkan notifikasi      | —     | ➖     | Ditiadakan (sesuai keputusan cakupan)                                | Status diperbarui langsung pada halaman Status & Masuk |
+| FR-11 | Sistem menampilkan notifikasi      | —     | ✅     | `models/notifikasi.py`, `utils/notifikasi.py`, `routes/notifikasi.py`, `templates/notifikasi/index.html` | Notifikasi in-app otomatis + badge navbar + banner dashboard + tandai dibaca |
 | FR-12 | Mahasiswa melihat status pengajuan | UC-05 | ✅     | `routes/konsultasi.py` (status) + `templates/konsultasi/status.html` | Termasuk aksi setujui alternatif & batalkan   |
 | FR-13 | Mahasiswa & dosen melihat riwayat  | UC-10 | ✅     | `models/riwayat.py` (`RiwayatKonsultasi`) + `routes/konsultasi.py` (`riwayat`, `riwayat_detail`, `simpan_catatan_riwayat`) + `templates/konsultasi/riwayat.html`, `riwayat_detail.html` | Filter status/tanggal/cari, catatan hasil bimbingan & tindak lanjut, cetak ringkasan |
 

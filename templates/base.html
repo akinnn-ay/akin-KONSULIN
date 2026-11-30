@@ -26,6 +26,14 @@
           {% if current_user.role in ('mahasiswa', 'dosen') %}
             <a href="{{ url_for('konsultasi.riwayat') }}" class="nav-link">Riwayat</a>
           {% endif %}
+          <a href="{{ url_for('notifikasi.index') }}" class="nav-link" style="display: inline-flex; align-items: center; gap: 6px;">
+            Notifikasi
+            {% if unread_notifikasi_count > 0 %}
+              <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--black); color: var(--white); font-size: 0.72rem; font-weight: 700; line-height: 1;">
+                {{ unread_notifikasi_count if unread_notifikasi_count <= 99 else '99+' }}
+              </span>
+            {% endif %}
+          </a>
         {% else %}
           <a href="{{ url_for('home') }}#fitur" class="nav-link">Fitur</a>
           <a href="{{ url_for('home') }}#peran" class="nav-link">Peran</a>

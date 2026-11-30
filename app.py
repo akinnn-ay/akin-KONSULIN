@@ -3,6 +3,7 @@ from datetime import datetime
 import click
 
 from flask import Flask, render_template
+from flask_login import current_user
 from sqlalchemy import text
 
 from config import Config
@@ -13,11 +14,13 @@ from models import (
     Dosen,
     Jadwal,
     Mahasiswa,
+    Notifikasi,
     PengajuanKonsultasi,
     RiwayatKonsultasi,
     User,
 )
 from routes import register_blueprints
+from utils.notifikasi import hitung_belum_dibaca
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -31,7 +34,11 @@ register_blueprints(app)
 
 @app.context_processor
 def inject_template_helpers():
-    return {"current_year": datetime.now().year, "today": datetime.now().date()}
+    return {
+        "current_year": datetime.now().year,
+        "today": datetime.now().date(),
+        "unread_notifikasi_count": hitung_belum_dibaca(current_user),
+    }
 
 
 @app.route("/")

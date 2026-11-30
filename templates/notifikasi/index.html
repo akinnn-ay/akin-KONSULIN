@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "_pagination.html" import pager with context %}
+
+{% block title %}Notifikasi — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 80px;">
+  <div class="admin-head" style="margin-bottom: 24px;">
+    <div>
+      <h1 class="admin-title">Notifikasi</h1>
+      <p class="muted">Pemberitahuan pembaruan pengajuan, respons dosen, jadwal alternatif, dan catatan riwayat konsultasi.</p>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      {% if total_belum > 0 %}
+        <form method="post" action="{{ url_for('notifikasi.baca_semua') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary btn-md">✓ Tandai Semua Dibaca ({{ total_belum }})</button>
+        </form>
+      {% endif %}
+      <a href="{{ url_for('auth.dashboard') }}" class="btn btn-outline btn-md">Dashboard</a>
+    </div>
+  </div>
+
+  <!-- Tab Filter -->
+  <div class="toolbar" style="margin-bottom: 20px;">
+    <div class="toolbar-filters">
+      <a href="{{ url_for('notifikasi.index', saring='semua') }}"
+         class="btn btn-sm {{ 'btn-primary' if saring == 'semua' else 'btn-outline' }}">
+        Semua ({{ total_semua }})
+      </a>
+      <a href="{{ url_for('notifikasi.index', saring='belum') }}"
+         class="btn btn-sm {{ 'btn-primary' if saring == 'belum' else 'btn-outline' }}">
+        Belum Dibaca ({{ total_belum }})
+      </a>
+    </div>
+    <span class="table-count">{{ data.total }} notifikasi</span>
+  </div>
+
+  <!-- Daftar Notifikasi -->
+  {% if data.items %}
+    <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
+      {% for n in data.items %}
+        <div class="card" style="margin-bottom: 0; padding: 18px 22px; {% if not n.sudah_dibaca %}border-color: var(--black); border-left: 4px solid var(--black); background: var(--white);{% else %}border-color: var(--gray-200); background: var(--gray-50);{% endif %}">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 240px;">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+                {% if not n.sudah_dibaca %}
+                  <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--black);" title="Belum dibaca"></span>
+                  <span class="pill-tipe" style="background: var(--black); color: var(--white); border-color: var(--black);">Baru</span>
+                {% else %}
+                  <span class="pill-tipe">Dibaca</span>
+                {% endif %}
+                <span class="muted-dim" style="font-size: 0.78rem;">
+                  {{ n.dibuat_pada.strftime('%d/%m/%Y %H:%M') if n.dibuat_pada else '' }}
+                </span>
+              </div>
+
+              <h3 style="font-size: 1rem; font-weight: {{ '700' if not n.sudah_dibaca else '600' }}; color: var(--black); margin-bottom: 4px;">
+                {{ n.judul }}
+              </h3>
+              <p style="margin-bottom: 0; font-size: 0.9rem; color: var(--gray-700); line-height: 1.55;">
+                {{ n.pesan }}
+              </p>
+            </div>
+
+            <div style="display: flex; gap: 8px; align-items: center; flex-shrink: 0;">
+              {% if n.tautan %}
+                <a href="{{ url_for('notifikasi.buka', id_notifikasi=n.id_notifikasi) }}" class="btn btn-sm btn-primary">
+                  Buka →
+                </a>
+              {% endif %}
+              {% if not n.sudah_dibaca %}
+                <form method="post" action="{{ url_for('notifikasi.tandai_dibaca', id_notifikasi=n.id_notifikasi) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="saring" value="{{ saring }}">
+                  <button type="submit" class="btn btn-sm btn-outline">Tandai Dibaca</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {{ pager(data, 'notifikasi.index', {'saring': saring}) }}
+  {% else %}
+    <div class="empty-state card">
+      <div class="empty-icon">🔔</div>
+      {% if saring == 'belum' %}
+        <p>Semua notifikasi Anda sudah dibaca.</p>
+        <a href="{{ url_for('notifikasi.index', saring='semua') }}" class="btn btn-outline btn-sm">Lihat Semua Notifikasi</a>
+      {% else %}
+        <p>Belum ada notifikasi yang masuk.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

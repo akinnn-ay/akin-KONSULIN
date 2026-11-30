@@ -1,5 +1,5 @@
 -- ============================================================================
--- KonsulIn — Dump Database Awal (Skema 8 Tabel + Akun Demo + 88 Slot Jadwal)
+-- KonsulIn — Dump Database Awal (Skema 9 Tabel + Akun Demo + 88 Slot Jadwal)
 -- Kompatibel dengan MySQL 8 (Laragon / XAMPP) & MariaDB.
 --
 -- Akun demo bawaan:
@@ -85,6 +85,26 @@ CREATE TABLE `mahasiswa` (
   KEY `id_dosen_pa` (`id_dosen_pa`),
   CONSTRAINT `fk_mahasiswa_id_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_mahasiswa_id_dosen_pa` FOREIGN KEY (`id_dosen_pa`) REFERENCES `dosen` (`id_user`) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+SET character_set_client = @saved_cs_client;
+DROP TABLE IF EXISTS `notifikasi`;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
+CREATE TABLE `notifikasi` (
+  `id_notifikasi` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `id_user` bigint(20) unsigned NOT NULL,
+  `id_pengajuan` bigint(20) unsigned DEFAULT NULL,
+  `judul` varchar(150) NOT NULL,
+  `pesan` text NOT NULL,
+  `tautan` varchar(255) DEFAULT NULL,
+  `sudah_dibaca` tinyint(1) NOT NULL DEFAULT 0,
+  `dibuat_pada` timestamp NOT NULL DEFAULT current_timestamp(),
+  `dibaca_pada` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id_notifikasi`),
+  KEY `id_pengajuan` (`id_pengajuan`),
+  KEY `idx_notifikasi_user_dibaca` (`id_user`,`sudah_dibaca`),
+  CONSTRAINT `fk_notifikasi_id_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_notifikasi_id_pengajuan` FOREIGN KEY (`id_pengajuan`) REFERENCES `pengajuan_konsultasi` (`id_pengajuan`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 DROP TABLE IF EXISTS `pengajuan_konsultasi`;

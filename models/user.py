@@ -61,6 +61,12 @@ class User(UserMixin, db.Model):
         lazy="dynamic",
         passive_deletes=True,
     )
+    notifikasi = db.relationship(
+        "Notifikasi",
+        back_populates="user",
+        lazy="dynamic",
+        passive_deletes=True,
+    )
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)

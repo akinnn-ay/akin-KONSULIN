@@ -28,6 +28,19 @@
     </div>
   </div>
 
+  <!-- Banner notifikasi belum dibaca (FR-11) -->
+  {% if unread_notifikasi_count > 0 %}
+    <div class="card" style="margin-bottom: 24px; padding: 14px 20px; border-color: var(--black); border-left: 4px solid var(--black); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 999px; background: var(--black); color: var(--white); font-size: 0.8rem; font-weight: 700;">{{ unread_notifikasi_count }}</span>
+        <span style="font-size: 0.92rem; font-weight: 600; color: var(--black);">
+          Anda memiliki {{ unread_notifikasi_count }} notifikasi baru yang belum dibaca.
+        </span>
+      </div>
+      <a href="{{ url_for('notifikasi.index', saring='belum') }}" class="btn btn-sm btn-primary">Lihat Notifikasi →</a>
+    </div>
+  {% endif %}
+
   <!-- Role-specific modules -->
   {% if current_user.role == 'mahasiswa' %}
     <div style="margin-bottom: 24px;">
@@ -169,7 +182,7 @@
       <div>
         <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 4px;">Seluruh Modul Utama Aktif</h4>
         <p class="muted" style="margin-bottom: 0; font-size: 0.88rem;">
-          Modul Autentikasi, Informasi Dosen &amp; Jadwal, Pengajuan &amp; Pengelolaan Konsultasi, Status &amp; Riwayat Bimbingan, serta Administrasi Sistem telah aktif dan siap digunakan.
+          Modul Autentikasi, Informasi Dosen &amp; Jadwal, Pengajuan &amp; Pengelolaan Konsultasi, Notifikasi &amp; Riwayat Bimbingan, serta Administrasi Sistem (seluruh 5 modul PRD) telah aktif dan siap digunakan.
         </p>
       </div>
     </div>

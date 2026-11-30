@@ -34,6 +34,7 @@ from models import (
     User,
 )
 from utils.activity import catat_aktivitas
+from utils.notifikasi import kirim_notifikasi
 
 konsultasi_bp = Blueprint("konsultasi", __name__, url_prefix="/konsultasi")
 
@@ -232,6 +233,17 @@ def ajukan(id_jadwal):
             status_pengajuan="menunggu",
         )
         db.session.add(pengajuan)
+        db.session.flush()
+        kirim_notifikasi(
+            id_user=slot.id_dosen,
+            judul="Pengajuan konsultasi baru",
+            pesan=(
+                f"{current_user.nama} ({current_user.mahasiswa.nim}) mengajukan "
+                f"konsultasi '{topik}' pada {slot.tanggal_format} ({slot.jam_format})."
+            ),
+            tautan=url_for("konsultasi.detail", id_pengajuan=pengajuan.id_pengajuan),
+            id_pengajuan=pengajuan.id_pengajuan,
+        )
         catat_aktivitas(
             current_user,
             "konsultasi",
@@ -303,6 +315,16 @@ def konfirmasi_alternatif(id_pengajuan):
     pengajuan.catatan_dosen = (pengajuan.catatan_dosen or "").strip().rstrip(".") + (
         ". Jadwal alternatif disetujui mahasiswa."
     )
+    kirim_notifikasi(
+        id_user=pengajuan.jadwal.id_dosen,
+        judul="Jadwal alternatif disetujui mahasiswa",
+        pesan=(
+            f"{current_user.nama} menyetujui jadwal alternatif "
+            f"({pengajuan.jadwal_alternatif}) untuk topik '{pengajuan.topik}'."
+        ),
+        tautan=url_for("konsultasi.agenda"),
+        id_pengajuan=pengajuan.id_pengajuan,
+    )
     catat_aktivitas(
         current_user,
         "konsultasi",
@@ -335,6 +357,16 @@ def batalkan(id_pengajuan):
     pengajuan.direspons_pada = datetime.now()
     pengajuan.catatan_dosen = (pengajuan.catatan_dosen or "").strip().rstrip(".") + (
         ". Dibatalkan oleh mahasiswa."
+    )
+    kirim_notifikasi(
+        id_user=pengajuan.jadwal.id_dosen,
+        judul="Pengajuan konsultasi dibatalkan",
+        pesan=(
+            f"{current_user.nama} membatalkan pengajuan '{pengajuan.topik}' "
+            f"untuk slot {pengajuan.jadwal.tanggal_format}."
+        ),
+        tautan=url_for("konsultasi.riwayat_detail", id_pengajuan=pengajuan.id_pengajuan),
+        id_pengajuan=pengajuan.id_pengajuan,
     )
     catat_aktivitas(
         current_user,
@@ -444,7 +476,27 @@ def terima(id_pengajuan):
             (p.catatan_dosen or "").strip().rstrip(".") +
             ". Slot ini telah disetujui untuk pengajuan mahasiswa lain."
         )
+        kirim_notifikasi(
+            id_user=p.id_mahasiswa,
+            judul="Pengajuan konsultasi ditolak",
+            pesan=(
+                f"Pengajuan '{p.topik}' pada {slot.tanggal_format} ditolak karena "
+                f"slot telah disetujui untuk pengajuan mahasiswa lain."
+            ),
+            tautan=url_for("konsultasi.riwayat_detail", id_pengajuan=p.id_pengajuan),
+            id_pengajuan=p.id_pengajuan,
+        )
 
+    kirim_notifikasi(
+        id_user=pengajuan.id_mahasiswa,
+        judul="Pengajuan konsultasi diterima",
+        pesan=(
+            f"{current_user.nama} menerima pengajuan '{pengajuan.topik}' untuk "
+            f"{slot.tanggal_format} ({slot.jam_format}) di {slot.lokasi}."
+        ),
+        tautan=url_for("konsultasi.status"),
+        id_pengajuan=pengajuan.id_pengajuan,
+    )
     catat_aktivitas(
         current_user,
         "konsultasi",
@@ -481,6 +533,16 @@ def tolak(id_pengajuan):
     pengajuan.status_pengajuan = "ditolak"
     pengajuan.catatan_dosen = alasan
     pengajuan.direspons_pada = datetime.now()
+    kirim_notifikasi(
+        id_user=pengajuan.id_mahasiswa,
+        judul="Pengajuan konsultasi ditolak",
+        pesan=(
+            f"{current_user.nama} menolak pengajuan '{pengajuan.topik}'. "
+            f"Alasan: {alasan}"
+        ),
+        tautan=url_for("konsultasi.riwayat_detail", id_pengajuan=pengajuan.id_pengajuan),
+        id_pengajuan=pengajuan.id_pengajuan,
+    )
     catat_aktivitas(
         current_user,
         "konsultasi",
@@ -526,6 +588,16 @@ def alternatif(id_pengajuan):
         pengajuan.catatan_dosen = catatan or None
         pengajuan.status_pengajuan = "menunggu_konfirmasi_alternatif"
         pengajuan.direspons_pada = datetime.now()
+        kirim_notifikasi(
+            id_user=pengajuan.id_mahasiswa,
+            judul="Usulan jadwal alternatif dari dosen",
+            pesan=(
+                f"{current_user.nama} mengusulkan jadwal alternatif untuk "
+                f"'{pengajuan.topik}': {jadwal_alt}. Silakan konfirmasi."
+            ),
+            tautan=url_for("konsultasi.status"),
+            id_pengajuan=pengajuan.id_pengajuan,
+        )
         catat_aktivitas(
             current_user,
             "konsultasi",
@@ -587,6 +659,20 @@ def tandai_selesai(id_pengajuan):
             riwayat_obj.tindak_lanjut = tindak_lanjut
         riwayat_obj.waktu_selesai = datetime.now()
 
+    kirim_notifikasi(
+        id_user=pengajuan.id_mahasiswa,
+        judul="Sesi konsultasi selesai",
+        pesan=(
+            f"{current_user.nama} menandai konsultasi '{pengajuan.topik}' selesai. "
+            + (
+                "Catatan hasil bimbingan sudah tersedia di Riwayat."
+                if catatan_hasil
+                else "Lihat arsip lengkap di Riwayat Konsultasi."
+            )
+        ),
+        tautan=url_for("konsultasi.riwayat_detail", id_pengajuan=pengajuan.id_pengajuan),
+        id_pengajuan=pengajuan.id_pengajuan,
+    )
     catat_aktivitas(
         current_user,
         "konsultasi",
@@ -830,6 +916,16 @@ def simpan_catatan_riwayat(id_pengajuan):
 
     pengajuan.catatan_dosen = catatan_hasil
 
+    kirim_notifikasi(
+        id_user=pengajuan.id_mahasiswa,
+        judul="Catatan hasil bimbingan diperbarui",
+        pesan=(
+            f"{current_user.nama} memperbarui catatan hasil bimbingan untuk "
+            f"sesi '{pengajuan.topik}'."
+        ),
+        tautan=url_for("konsultasi.riwayat_detail", id_pengajuan=pengajuan.id_pengajuan),
+        id_pengajuan=pengajuan.id_pengajuan,
+    )
     catat_aktivitas(
         current_user,
         "konsultasi",
