@@ -60,9 +60,27 @@ Prasyarat: Python 3, Git, dan MySQL (bisa lewat Laragon).
    pip install -r requirements.txt
    ```
 
-4. Siapkan database MySQL dan atur konfigurasi lewat file `.env` (nama variabel mengikuti `config.py` / `.env.example`). **Jangan commit file `.env`.**
+4. Salin `.env.example` menjadi `.env`, lalu sesuaikan kredensial MySQL/MariaDB lokal Anda (default Laragon/XAMPP: `DB_USER=root` dan `DB_PASSWORD=` kosong). **Jangan commit file `.env`.**
 
-5. Jalankan aplikasi:
+   ```bash
+   # Windows (CMD/PowerShell)
+   copy .env.example .env
+
+   # Linux / Mac
+   cp .env.example .env
+   ```
+
+5. Buat database kosong bernama `tubes_rpl` di MySQL/MariaDB (lewat phpMyAdmin, HeidiSQL, atau terminal: `CREATE DATABASE tubes_rpl;`), lalu isi tabel & data awal dengan **salah satu** cara berikut:
+
+   - **Cara A — Otomatis lewat perintah Flask (direkomendasikan):**
+     ```bash
+     flask init-db
+     ```
+     Perintah ini otomatis membuat seluruh tabel, 3 akun demo, 16 dosen dari `data/jadwal_dosen_11_2026.csv`, serta slot jadwal demo.
+   - **Cara B — Impor file SQL manual (phpMyAdmin / HeidiSQL / CLI):**
+     Impor file `data/konsulin.sql` ke database `tubes_rpl`.
+
+6. Jalankan aplikasi:
 
    ```bash
    python app.py
@@ -70,7 +88,21 @@ Prasyarat: Python 3, Git, dan MySQL (bisa lewat Laragon).
 
    Lalu buka alamat yang tampil di terminal (umumnya http://127.0.0.1:5000).
 
-> Catatan: langkah 4 akan dilengkapi setelah skema database disepakati tim.
+### Akun Demo Bawaan
+
+| Peran | Email | Kata Sandi |
+|---|---|---|
+| Admin | `admin@konsulin.com` | `admin123` |
+| Dosen | `dosen@konsulin.com` | `dosen123` |
+| Mahasiswa | `mahasiswa@konsulin.com` | `mahasiswa123` |
+| Dosen CSV lain (`*@uho.ac.id`) | lihat menu Daftar Dosen | `dosen123` |
+
+### Perintah CLI Tersedia
+
+- `flask init-db` — inisialisasi tabel, akun demo, impor CSV, dan slot demo sekaligus (aman dijalankan berulang)
+- `flask import-jadwal [--file path.csv]` — impor jadwal dosen dari file CSV
+- `flask seed-konsultasi` — tambah slot jadwal demo bulan berikutnya
+- `flask create-admin` — buat akun admin baru secara interaktif
 
 ## Alur kerja Git
 

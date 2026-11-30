@@ -96,14 +96,76 @@ def cli_import_jadwal(csv_file):
         print(f"Gagal mengimpor jadwal: {e}")
 
 
-@app.cli.command("seed-konsultasi")
-@click.option("--dosen", "email_dosen", default=None, help="Email dosen tertentu (kosong = semua dosen CSV)")
-def cli_seed_konsultasi(email_dosen):
-    """Seed slot jadwal demo bulan berikutnya agar Modul 3 dapat diuji (idempoten)."""
-    from datetime import datetime as _dt
-    from datetime import time as _time
+def _seed_akun_demo():
+    """Buat 1 akun demo per peran (admin, dosen, mahasiswa) secara idempoten."""
+    dibuat = []
 
-    from models import Dosen
+    # 1. Admin demo
+    admin_u = User.query.filter_by(email="admin@konsulin.com").first()
+    if not admin_u:
+        admin_u = User(
+            nama="Administrator KonsulIn",
+            email="admin@konsulin.com",
+            role="admin",
+            status_akun="aktif",
+        )
+        admin_u.set_password("admin123")
+        db.session.add(admin_u)
+        db.session.flush()
+        db.session.add(Admin(id_user=admin_u.id_user))
+        dibuat.append("admin@konsulin.com")
+
+    # 2. Dosen demo utama (Dr. Ilham Julian Efendi)
+    dosen_u = User.query.filter_by(email="dosen@konsulin.com").first()
+    if not dosen_u:
+        dosen_u = User(
+            nama="Dr. Ilham Julian Efendi, S.T., M.T.",
+            email="dosen@konsulin.com",
+            role="dosen",
+            status_akun="aktif",
+        )
+        dosen_u.set_password("dosen123")
+        db.session.add(dosen_u)
+        db.session.flush()
+        db.session.add(
+            Dosen(
+                id_user=dosen_u.id_user,
+                nip="198507152010121001",
+                bidang_keahlian="Rekayasa Perangkat Lunak",
+            )
+        )
+        dibuat.append("dosen@konsulin.com")
+
+    # 3. Mahasiswa demo utama
+    mhs_u = User.query.filter_by(email="mahasiswa@konsulin.com").first()
+    if not mhs_u:
+        mhs_u = User(
+            nama="Muh Fikri Ar Rayyan",
+            email="mahasiswa@konsulin.com",
+            role="mahasiswa",
+            status_akun="aktif",
+        )
+        mhs_u.set_password("mahasiswa123")
+        db.session.add(mhs_u)
+        db.session.flush()
+        db.session.add(
+            Mahasiswa(
+                id_user=mhs_u.id_user,
+                nim="F1G121001",
+                angkatan=2023,
+                id_dosen_pa=dosen_u.id_user,
+            )
+        )
+        dibuat.append("mahasiswa@konsulin.com")
+
+    db.session.commit()
+    return dibuat
+
+
+def _seed_slot_demo(email_dosen=None):
+    """Tambahkan slot jadwal demo bulan Desember 2026 secara idempoten."""
+    from datetime import date as _date
+    from datetime import time as _time
 
     if email_dosen:
         dosen_list = [
@@ -113,18 +175,17 @@ def cli_seed_konsultasi(email_dosen):
     else:
         dosen_list = Dosen.query.join(Dosen.user).order_by(User.nama).all()
 
-    # 8 slot demo pada Desember 2026: (tanggal, jam_mulai, jam_selesai, lokasi, catatan)
     template_slot = [
-        (_dt(2026, 12, 3).date(), _time(9, 0), _time(10, 30),
+        (_date(2026, 12, 3), _time(9, 0), _time(10, 30),
          "Gedung A Lt. 3 - Lab. Basis Data",
          "Konsultasi skripsi & tugas besar"),
-        (_dt(2026, 12, 8).date(), _time(13, 0), _time(15, 0),
+        (_date(2026, 12, 8), _time(13, 0), _time(15, 0),
          "Ruang Dosen FMIPA lt. 2",
          "Bimbingan proposal penelitian"),
-        (_dt(2026, 12, 15).date(), _time(10, 0), _time(11, 30),
+        (_date(2026, 12, 15), _time(10, 0), _time(11, 30),
          "Online via Zoom",
          "Konsultasi jarak jauh - tautan dikirim via email"),
-        (_dt(2026, 12, 18).date(), _time(15, 30), _time(17, 30),
+        (_date(2026, 12, 18), _time(15, 30), _time(17, 30),
          "Gedung B Lt. 1 - F1.1.03",
          "Diskusi hasil revisi naskah"),
     ]
@@ -149,7 +210,41 @@ def cli_seed_konsultasi(email_dosen):
             ditambah += 1
 
     db.session.commit()
-    print(f"Seed konsultasi selesai: {ditambah} slot baru (dari {len(dosen_list)} dosen).")
+    return ditambah, len(dosen_list)
+
+
+@app.cli.command("seed-konsultasi")
+@click.option("--dosen", "email_dosen", default=None, help="Email dosen tertentu (kosong = semua dosen CSV)")
+def cli_seed_konsultasi(email_dosen):
+    """Seed slot jadwal demo bulan berikutnya agar Modul 3 dapat diuji (idempoten)."""
+    ditambah, total_dosen = _seed_slot_demo(email_dosen)
+    print(f"Seed konsultasi selesai: {ditambah} slot baru (dari {total_dosen} dosen).")
+
+
+@app.cli.command("init-db")
+def cli_init_db():
+    """Inisialisasi penuh database lokal: buat semua tabel, akun demo, & slot jadwal."""
+    from utils.jadwal_importer import impor_jadwal_csv
+
+    db.create_all()
+    print("[1/4] Semua tabel database siap.")
+
+    akun_baru = _seed_akun_demo()
+    if akun_baru:
+        print(f"[2/4] Akun demo dibuat: {', '.join(akun_baru)}")
+    else:
+        print("[2/4] Akun demo sudah tersedia (dilewati).")
+
+    hasil_csv = impor_jadwal_csv()
+    print(
+        f"[3/4] Impor CSV selesai: {hasil_csv['dosen_dibuat']} dosen baru, "
+        f"{hasil_csv['jadwal_ditambah']} slot ditambahkan "
+        f"({hasil_csv['jadwal_dilewati']} duplikat dilewati)."
+    )
+
+    ditambah, total_dosen = _seed_slot_demo()
+    print(f"[4/4] Seed slot demo selesai: {ditambah} slot baru (dari {total_dosen} dosen).")
+    print("\nDatabase KonsulIn siap digunakan!")
 
 
 if __name__ == "__main__":
