@@ -9,17 +9,15 @@
 
 ## 1. Ringkasan Eksekutif
 
-| Indikator                                     | Nilai                                         |
-| --------------------------------------------- | --------------------------------------------- |
-| Kebutuhan fungsional PRD                      | 16 (FR-01 s/d FR-16)                          |
-| FR **berfungsi di branch `main`**             | **0 dari 16**                                 |
-| FR berfungsi di branch fitur (belum di-merge) | 2 (login, logout — di branch dev-1)           |
-| FR baru berupa kerangka/placeholder           | 7                                             |
-| FR belum ada sama sekali                      | 7                                             |
-| Use case PRD (UC-01 s/d UC-15)                | 15                                            |
-| UC yang sudah punya kode berfungsi            | 2 (UC-01 login, UC-15 logout) — belum di main |
+| Indikator                                | Nilai                                           |
+| ---------------------------------------- | ----------------------------------------------- |
+| Kebutuhan fungsional PRD                 | 16 (FR-01 s/d FR-16)                            |
+| FR **berfungsi penuh di branch `main`**  | **15 dari 16** (FR-01 s/d FR-10, FR-12 s/d FR-16) |
+| FR ditiadakan sesuai keputusan cakupan   | 1 (FR-11 — notifikasi tidak diperlukan)         |
+| Use case PRD (UC-01 s/d UC-15)           | 15                                              |
+| UC yang sudah berfungsi penuh di `main`  | **15 dari 15 (100%)**                           |
 
-**Kesimpulan:** implementasi baru ~2 dari 16 kebutuhan fungsional, dan keduanya masih tertahan di branch `feature/developer-1-auth` (belum masuk `main`). Seluruh modul PRD bagian 6 masih belum berfungsi. Namun fondasi data (model + skema SQL) sudah 80–90% lengkap di branch dev-3 dan sebagian di branch `Israwt-patch-2`.
+**Kesimpulan:** seluruh 15 use case PRD (UC-01 s/d UC-15) dan seluruh modul utama (Autentikasi, Informasi Dosen & Jadwal, Pengajuan & Pengelolaan Konsultasi, Status & Riwayat Bimbingan, serta Administrasi Sistem) telah aktif di branch `main` dengan database SQLite file bawaan (`data/konsulin.db`) serta dual support MySQL. FR-11 (notifikasi) ditiadakan sesuai keputusan cakupan.
 
 ---
 
@@ -35,9 +33,9 @@ Status:
 
 | ID    | Kebutuhan                     | UC    | Status            | Bukti di kode                                                       | Catatan                                                    |
 | ----- | ----------------------------- | ----- | ----------------- | ------------------------------------------------------------------- | ---------------------------------------------------------- |
-| FR-01 | Pengguna dapat login          | UC-01 | ✅ (branch dev-1) | `routes/auth.py:login()` (verifikasi `password_hash`, `login_user`) | Belum masuk `main`; `login_manager` baru ada di branch ini |
-| FR-02 | Pengguna dapat logout         | UC-15 | ✅ (branch dev-1) | `routes/auth.py:logout()` dengan `@login_required`                  | Belum masuk `main`                                         |
-| FR-03 | Admin mengelola akun pengguna | UC-13 | ❌                | Tidak ada route CRUD akun                                           | Tidak ada view/form kelola akun di branch mana pun         |
+| FR-01 | Pengguna dapat login          | UC-01 | ✅     | `routes/auth.py:login()` (verifikasi `password_hash`, `login_user`) | Aktif di `main` beserta register & reset kata sandi |
+| FR-02 | Pengguna dapat logout         | UC-15 | ✅     | `routes/auth.py:logout()` dengan `@login_required`                  | Aktif di `main`                                     |
+| FR-03 | Admin mengelola akun pengguna | UC-13 | ✅     | `routes/admin.py` (akun, buat, ubah sandi, toggle status)           | Aktif di `main` (commit `0a8adfd`)                  |
 
 ### Modul 2 — Informasi Dosen dan Jadwal
 
@@ -60,7 +58,7 @@ Status:
 
 | ID    | Kebutuhan                          | UC    | Status | Bukti di kode                                                        | Catatan                                       |
 | ----- | ---------------------------------- | ----- | ------ | -------------------------------------------------------------------- | --------------------------------------------- |
-| FR-11 | Sistem menampilkan notifikasi      | —     | 🟡     | Belum ada blueprint `notifikasi` aktif                               | TBD Modul 4                                   |
+| FR-11 | Sistem menampilkan notifikasi      | —     | ➖     | Ditiadakan (sesuai keputusan cakupan)                                | Status diperbarui langsung pada halaman Status & Masuk |
 | FR-12 | Mahasiswa melihat status pengajuan | UC-05 | ✅     | `routes/konsultasi.py` (status) + `templates/konsultasi/status.html` | Termasuk aksi setujui alternatif & batalkan   |
 | FR-13 | Mahasiswa & dosen melihat riwayat  | UC-10 | ✅     | `models/riwayat.py` (`RiwayatKonsultasi`) + `routes/konsultasi.py` (`riwayat`, `riwayat_detail`, `simpan_catatan_riwayat`) + `templates/konsultasi/riwayat.html`, `riwayat_detail.html` | Filter status/tanggal/cari, catatan hasil bimbingan & tindak lanjut, cetak ringkasan |
 
@@ -78,7 +76,7 @@ Status:
 
 | UC    | Nama (sesuai pemetaan PRD)    | Status                                               |
 | ----- | ----------------------------- | ---------------------------------------------------- |
-| UC-01 | Login                         | ✅ branch dev-1                                      |
+| UC-01 | Login                         | ✅                                                   |
 | UC-02 | Lihat daftar/informasi dosen  | ✅                                                   |
 | UC-03 | Lihat jadwal dosen            | ✅                                                   |
 | UC-04 | Ajukan konsultasi             | ✅                                                   |
@@ -92,7 +90,7 @@ Status:
 | UC-12 | Kelola data dosen (admin)     | ✅                                                   |
 | UC-13 | Kelola akun (admin)           | ✅                                                   |
 | UC-14 | Pantau aktivitas sistem       | ✅                                                   |
-| UC-15 | Logout                        | ✅ branch dev-1                                      |
+| UC-15 | Logout                        | ✅                                                   |
 
 ---
 
