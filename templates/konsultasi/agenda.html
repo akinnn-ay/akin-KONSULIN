@@ -10,7 +10,8 @@
       <h1 class="admin-title">Agenda Konsultasi</h1>
       <p class="muted">Sesi bimbingan yang telah disetujui beserta riwayat konsultasi Anda.</p>
     </div>
-    <div style="display: flex; gap: 10px;">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <a href="{{ url_for('konsultasi.riwayat') }}" class="btn btn-outline btn-md">Riwayat Lengkap</a>
       <a href="{{ url_for('konsultasi.masuk') }}" class="btn btn-outline btn-md">Pengajuan Masuk</a>
       <a href="{{ url_for('jadwal.kelola') }}" class="btn btn-ghost btn-md">Kelola Jadwal</a>
     </div>
@@ -93,8 +94,9 @@
   {% endif %}
 
   <!-- Riwayat -->
-  <div style="margin-bottom: 16px;">
-    <h2 style="font-size: 1.1rem; font-weight: 700; color: var(--gray-700); margin-bottom: 4px;">Riwayat Konsultasi (Selesai / Ditolak / Dibatalkan)</h2>
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+    <h2 style="font-size: 1.1rem; font-weight: 700; color: var(--gray-700); margin-bottom: 0;">Riwayat Konsultasi Terbaru</h2>
+    <a href="{{ url_for('konsultasi.riwayat') }}" class="btn btn-sm btn-outline">Buka Riwayat Lengkap →</a>
   </div>
 
   {% if riwayat %}
@@ -107,6 +109,7 @@
             <th>Slot</th>
             <th>Status</th>
             <th>Catatan Dosen</th>
+            <th class="th-actions">Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -122,7 +125,12 @@
               </td>
               <td class="cell-mono" style="font-size: 0.82rem;">{{ p.jadwal.tanggal_format }}<br>{{ p.jadwal.jam_format }}</td>
               <td>{{ pengajuan_status(p) }}</td>
-              <td class="cell-desc">{{ p.catatan_dosen or '—' }}</td>
+              <td class="cell-desc">{{ (p.riwayat.catatan_hasil if (p.riwayat and p.riwayat.catatan_hasil) else p.catatan_dosen) or '—' }}</td>
+              <td>
+                <div class="row-actions">
+                  <a href="{{ url_for('konsultasi.riwayat_detail', id_pengajuan=p.id_pengajuan) }}" class="btn btn-sm btn-outline">Detail</a>
+                </div>
+              </td>
             </tr>
           {% endfor %}
         </tbody>

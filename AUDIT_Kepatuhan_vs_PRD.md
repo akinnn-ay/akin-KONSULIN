@@ -62,7 +62,7 @@ Status:
 | ----- | ---------------------------------- | ----- | ------ | -------------------------------------------------------------------- | --------------------------------------------- |
 | FR-11 | Sistem menampilkan notifikasi      | —     | 🟡     | Belum ada blueprint `notifikasi` aktif                               | TBD Modul 4                                   |
 | FR-12 | Mahasiswa melihat status pengajuan | UC-05 | ✅     | `routes/konsultasi.py` (status) + `templates/konsultasi/status.html` | Termasuk aksi setujui alternatif & batalkan   |
-| FR-13 | Mahasiswa & dosen melihat riwayat  | UC-10 | 🟡     | `routes/konsultasi.py` (agenda) menampilkan riwayat sisi dosen       | Halaman riwayat khusus (Modul 4) belum dibuat |
+| FR-13 | Mahasiswa & dosen melihat riwayat  | UC-10 | ✅     | `models/riwayat.py` (`RiwayatKonsultasi`) + `routes/konsultasi.py` (`riwayat`, `riwayat_detail`, `simpan_catatan_riwayat`) + `templates/konsultasi/riwayat.html`, `riwayat_detail.html` | Filter status/tanggal/cari, catatan hasil bimbingan & tindak lanjut, cetak ringkasan |
 
 ### Modul 5 — Administrasi Sistem
 
@@ -87,7 +87,7 @@ Status:
 | UC-07 | Lihat pengajuan masuk         | ✅                                                   |
 | UC-08 | Terima/tolak pengajuan        | ✅                                                   |
 | UC-09 | Beri jadwal alternatif        | ✅                                                   |
-| UC-10 | Lihat riwayat konsultasi      | 🟡 riwayat dosen ada di agenda; halaman khusus belum |
+| UC-10 | Lihat riwayat konsultasi      | ✅                                                   |
 | UC-11 | Kelola data mahasiswa (admin) | ✅                                                   |
 | UC-12 | Kelola data dosen (admin)     | ✅                                                   |
 | UC-13 | Kelola akun (admin)           | ✅                                                   |

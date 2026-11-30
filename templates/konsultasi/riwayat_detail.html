@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% from "_pengajuan_status.html" import pengajuan_status with context %}
+
+{% block title %}Riwayat Konsultasi #{{ p.id_pengajuan }} — KonsulIn{% endblock %}
+
+{% block extra_head %}
+<style>
+  @media print {
+    .navbar, .footer, .no-print { display: none !important; }
+    .container { padding: 0 !important; max-width: 100% !important; }
+    .card { box-shadow: none !important; border: 1px solid #d4d4d8 !important; break-inside: avoid; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 80px;">
+  <div class="no-print" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+    <a href="{{ url_for('konsultasi.riwayat') }}" class="btn btn-sm btn-ghost" style="padding-left: 0;">
+      ← Kembali ke Riwayat Konsultasi
+    </a>
+    <button type="button" class="btn btn-sm btn-outline" onclick="window.print()">Cetak Ringkasan</button>
+  </div>
+
+  <div class="admin-head" style="margin-bottom: 24px;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <h1 class="admin-title" style="margin: 0;">Arsip Konsultasi #{{ p.id_pengajuan }}</h1>
+        {{ pengajuan_status(p) }}
+      </div>
+      <p class="muted">Dokumentasi lengkap pengajuan, jadwal pelaksanaan, dan catatan hasil konsultasi akademik.</p>
+    </div>
+  </div>
+
+  <!-- Ringkasan Sesi -->
+  <div class="card" style="margin-bottom: 20px; border-color: var(--gray-300);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--gray-100); margin-bottom: 18px;">
+      <h2 style="font-size: 1.05rem; font-weight: 700; margin: 0;">Informasi Sesi Konsultasi</h2>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <span class="pill-tipe">Diajukan: {{ p.dibuat_pada.strftime('%d/%m/%Y %H:%M') if p.dibuat_pada else '—' }}</span>
+        {% if p.riwayat and p.riwayat.waktu_selesai %}
+          <span class="pill-tipe">Selesai: {{ p.riwayat.waktu_selesai.strftime('%d/%m/%Y %H:%M') }}</span>
+        {% elif p.direspons_pada %}
+          <span class="pill-tipe">Direspons: {{ p.direspons_pada.strftime('%d/%m/%Y %H:%M') }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
+      <div>
+        <div style="font-size: 0.78rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px;">Mahasiswa</div>
+        <div style="font-weight: 700; color: var(--black);">{{ p.mahasiswa.user.nama }}</div>
+        <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--gray-600);">{{ p.mahasiswa.nim }}</div>
+        <div style="font-size: 0.85rem; color: var(--gray-600);">Angkatan {{ p.mahasiswa.angkatan }}</div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.78rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px;">Dosen Pembimbing</div>
+        <div style="font-weight: 700; color: var(--black);">{{ p.dosen.user.nama }}</div>
+        <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--gray-600);">{{ p.dosen.nip }}</div>
+        <div style="font-size: 0.85rem; color: var(--gray-600);">{{ p.dosen.bidang_keahlian or '—' }}</div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.78rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px;">Jadwal &amp; Lokasi</div>
+        <div style="font-weight: 700; color: var(--black);">{{ p.jadwal.tanggal_format }}</div>
+        <div style="color: var(--gray-700);">🕐 {{ p.jadwal.jam_format }} WITA</div>
+        <div style="color: var(--gray-700);">📍 {{ p.jadwal.lokasi }}</div>
+        {% if p.jadwal_alternatif %}
+          <div style="margin-top: 6px; font-size: 0.85rem; color: var(--gray-700);">
+            <strong>Jadwal alternatif:</strong> {{ p.jadwal_alternatif }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--gray-100);">
+      <div style="font-size: 0.78rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Topik &amp; Keterangan Awal</div>
+      <div style="font-size: 1.02rem; font-weight: 700; color: var(--black);">{{ p.topik }}</div>
+      {% if p.keterangan %}
+        <p style="margin-top: 6px; margin-bottom: 0; color: var(--gray-700); white-space: pre-line;">{{ p.keterangan }}</p>
+      {% else %}
+        <p class="muted-dim" style="margin-top: 6px; margin-bottom: 0;">Tanpa keterangan tambahan.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Catatan Hasil Bimbingan / Alasan Status -->
+  {% if p.status_pengajuan == 'selesai' %}
+    <div class="card" style="margin-bottom: 20px; border-color: var(--gray-300);">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--gray-100); margin-bottom: 16px;">
+        <h2 style="font-size: 1.05rem; font-weight: 700; margin: 0;">Catatan Hasil Bimbingan</h2>
+        {% if p.riwayat and p.riwayat.diperbarui_pada %}
+          <span class="muted-dim" style="font-size: 0.8rem;">Diperbarui {{ p.riwayat.diperbarui_pada.strftime('%d/%m/%Y %H:%M') }}</span>
+        {% endif %}
+      </div>
+
+      {% if p.riwayat and (p.riwayat.catatan_hasil or p.riwayat.tindak_lanjut) %}
+        <div style="display: grid; gap: 16px;">
+          <div>
+            <div style="font-size: 0.78rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Ringkasan Pembahasan &amp; Evaluasi</div>
+            <div style="background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 14px 16px; color: var(--black); white-space: pre-line;">{{ p.riwayat.catatan_hasil or '—' }}</div>
+          </div>
+          {% if p.riwayat.tindak_lanjut %}
+            <div>
+              <div style="font-size: 0.78rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Tindak Lanjut / Arahan Revisi</div>
+              <div style="background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 14px 16px; color: var(--black); white-space: pre-line;">{{ p.riwayat.tindak_lanjut }}</div>
+            </div>
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="muted" style="margin-bottom: 0;">
+          {% if p.catatan_dosen %}
+            {{ p.catatan_dosen }}
+          {% else %}
+            Belum ada catatan evaluasi khusus yang ditulis dosen untuk sesi ini.
+          {% endif %}
+        </p>
+      {% endif %}
+    </div>
+
+    {% if current_user.role == 'dosen' %}
+      <div class="card no-print" style="margin-bottom: 0; border-color: var(--gray-300); background: var(--gray-50);">
+        <h2 style="font-size: 1rem; font-weight: 700; margin-bottom: 6px;">
+          {{ 'Perbarui Catatan Hasil Bimbingan' if (p.riwayat and p.riwayat.catatan_hasil) else 'Tulis Catatan Hasil Bimbingan' }}
+        </h2>
+        <p class="muted" style="font-size: 0.88rem; margin-bottom: 16px;">
+          Catatan ini tersimpan terpusat dan dapat dibaca kembali oleh mahasiswa maupun dosen di menu Riwayat Konsultasi.
+        </p>
+
+        <form method="post" action="{{ url_for('konsultasi.simpan_catatan_riwayat', id_pengajuan=p.id_pengajuan) }}" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="form-group">
+            <label for="catatan_hasil">Ringkasan Hasil Konsultasi <span style="color: var(--gray-400);">*</span></label>
+            <textarea
+              id="catatan_hasil"
+              name="catatan_hasil"
+              rows="4"
+              required
+              minlength="5"
+              placeholder="Contoh: Rumusan masalah Bab 1 sudah tajam, metode penelitian perlu disesuaikan dengan studi kasus."
+            >{{ (p.riwayat.catatan_hasil or '') if p.riwayat else '' }}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="tindak_lanjut">Tindak Lanjut / Target Pertemuan Berikutnya <span class="muted-dim">(opsional)</span></label>
+            <textarea
+              id="tindak_lanjut"
+              name="tindak_lanjut"
+              rows="3"
+              placeholder="Contoh: Lengkapi tinjauan pustaka minimal 5 jurnal terbaru lalu bawa draf Bab 2 minggu depan."
+            >{{ (p.riwayat.tindak_lanjut or '') if p.riwayat else '' }}</textarea>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end;">
+            <button type="submit" class="btn btn-primary btn-md">Simpan Catatan Riwayat</button>
+          </div>
+        </form>
+      </div>
+    {% endif %}
+
+  {% elif p.status_pengajuan == 'ditolak' %}
+    <div class="card" style="margin-bottom: 0; border-color: #fecaca; background: #fef2f2;">
+      <div style="font-size: 0.78rem; font-weight: 700; color: #991b1b; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Alasan Penolakan Dosen</div>
+      <div style="color: #7f1d1d; white-space: pre-line;">{{ p.catatan_dosen or 'Tidak ada alasan tambahan yang dicatat.' }}</div>
+    </div>
+
+  {% elif p.status_pengajuan == 'dibatalkan' %}
+    <div class="card" style="margin-bottom: 0; border-color: var(--gray-300); background: var(--gray-50);">
+      <div style="font-size: 0.78rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">Keterangan Pembatalan</div>
+      <p class="muted" style="margin-bottom: 0;">Pengajuan konsultasi ini dibatalkan oleh mahasiswa sebelum sesi dilaksanakan.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

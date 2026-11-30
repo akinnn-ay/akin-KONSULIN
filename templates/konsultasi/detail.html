@@ -111,20 +111,33 @@
 
   {% elif p.status_pengajuan == 'diterima' %}
     <div class="card" style="margin-bottom: 0; border-color: var(--gray-300);">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-        <div>
-          <h2 style="font-size: 1rem; font-weight: 700; margin-bottom: 4px;">Pengajuan telah diterima ✓</h2>
-          <p class="muted" style="margin-bottom: 0; font-size: 0.9rem;">Slot jadwal kini berstatus Terisi. Setelah sesi berlangsung, tandai konsultasi ini sebagai selesai.</p>
+      <h2 style="font-size: 1rem; font-weight: 700; margin-bottom: 4px;">Pengajuan telah diterima ✓</h2>
+      <p class="muted" style="margin-bottom: 16px; font-size: 0.9rem;">
+        Slot jadwal kini berstatus Terisi. Setelah sesi berlangsung, tandai konsultasi ini selesai dan catat ringkasan hasil bimbingan (opsional, dapat diperbarui nanti di menu Riwayat).
+      </p>
+      <form method="post" action="{{ url_for('konsultasi.tandai_selesai', id_pengajuan=p.id_pengajuan) }}" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label for="catatan_hasil">Catatan Hasil Bimbingan <span class="muted-dim">(opsional)</span></label>
+          <textarea id="catatan_hasil" name="catatan_hasil" rows="3"
+                    placeholder="Contoh: Draf Bab 1 disetujui dengan revisi minor pada rumusan masalah."></textarea>
         </div>
-        <form method="post" action="{{ url_for('konsultasi.tandai_selesai', id_pengajuan=p.id_pengajuan) }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="btn btn-primary btn-md">✓ Tandai Selesai</button>
-        </form>
-      </div>
+        <div class="form-group">
+          <label for="tindak_lanjut">Tindak Lanjut / Arahan Revisi <span class="muted-dim">(opsional)</span></label>
+          <textarea id="tindak_lanjut" name="tindak_lanjut" rows="2"
+                    placeholder="Contoh: Siapkan kerangka Bab 2 untuk pertemuan berikutnya."></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end;">
+          <button type="submit" class="btn btn-primary btn-md">✓ Tandai Selesai &amp; Arsipkan</button>
+        </div>
+      </form>
     </div>
   {% else %}
-    <div class="card" style="margin-bottom: 0; border-color: var(--gray-300); background: var(--gray-50);">
+    <div class="card" style="margin-bottom: 0; border-color: var(--gray-300); background: var(--gray-50); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
       <p class="muted" style="margin-bottom: 0;">Pengajuan ini berstatus <strong>{{ p.status_label }}</strong> dan bukan lagi dalam antrean respons dosen.</p>
+      {% if p.status_pengajuan in ('selesai', 'ditolak', 'dibatalkan') %}
+        <a href="{{ url_for('konsultasi.riwayat_detail', id_pengajuan=p.id_pengajuan) }}" class="btn btn-sm btn-outline">Buka Arsip Riwayat →</a>
+      {% endif %}
     </div>
   {% endif %}
 </div>

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% from "_pagination.html" import pager with context %}
+{% from "_pengajuan_status.html" import pengajuan_status with context %}
+
+{% block title %}Riwayat Konsultasi — KonsulIn{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 40px; padding-bottom: 80px;">
+  <div class="admin-head" style="margin-bottom: 24px;">
+    <div>
+      <h1 class="admin-title">Riwayat Konsultasi</h1>
+      <p class="muted">
+        {% if current_user.role == 'mahasiswa' %}
+          Arsip konsultasi yang telah selesai, ditolak, atau dibatalkan beserta catatan hasil bimbingan dosen.
+        {% else %}
+          Arsip konsultasi bimbingan mahasiswa beserta catatan hasil dan arahan tindak lanjut.
+        {% endif %}
+      </p>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      {% if current_user.role == 'mahasiswa' %}
+        <a href="{{ url_for('konsultasi.status') }}" class="btn btn-outline btn-md">Status Pengajuan</a>
+        <a href="{{ url_for('konsultasi.baru') }}" class="btn btn-primary btn-md">+ Ajukan Konsultasi</a>
+      {% else %}
+        <a href="{{ url_for('konsultasi.agenda') }}" class="btn btn-outline btn-md">Agenda Konsultasi</a>
+        <a href="{{ url_for('konsultasi.masuk') }}" class="btn btn-primary btn-md">Pengajuan Masuk</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Statistik Ringkas -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 24px;">
+    <div class="card" style="margin-bottom: 0; padding: 16px 18px;">
+      <div style="font-size: 0.75rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em;">Total Arsip</div>
+      <div style="font-size: 1.7rem; font-weight: 800; color: var(--black); margin-top: 4px;">{{ ringkasan.total }}</div>
+    </div>
+    <div class="card" style="margin-bottom: 0; padding: 16px 18px;">
+      <div style="font-size: 0.75rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em;">Selesai</div>
+      <div style="font-size: 1.7rem; font-weight: 800; color: var(--black); margin-top: 4px;">{{ ringkasan.selesai }}</div>
+      <div class="muted-dim" style="font-size: 0.74rem; margin-top: 2px;">{{ ringkasan.dengan_catatan }} bercatatan</div>
+    </div>
+    <div class="card" style="margin-bottom: 0; padding: 16px 18px;">
+      <div style="font-size: 0.75rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em;">Ditolak</div>
+      <div style="font-size: 1.7rem; font-weight: 800; color: var(--gray-700); margin-top: 4px;">{{ ringkasan.ditolak }}</div>
+    </div>
+    <div class="card" style="margin-bottom: 0; padding: 16px 18px;">
+      <div style="font-size: 0.75rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.04em;">Dibatalkan</div>
+      <div style="font-size: 1.7rem; font-weight: 800; color: var(--gray-700); margin-top: 4px;">{{ ringkasan.dibatalkan }}</div>
+    </div>
+  </div>
+
+  <!-- Toolbar Filter & Pencarian -->
+  <form method="get" action="{{ url_for('konsultasi.riwayat') }}" class="toolbar" style="margin-bottom: 20px;">
+    <div class="toolbar-filters" style="flex-wrap: wrap;">
+      <input
+        type="search"
+        name="q"
+        value="{{ q }}"
+        placeholder="{{ 'Cari topik, dosen, atau catatan hasil…' if current_user.role == 'mahasiswa' else 'Cari topik, mahasiswa, NIM, atau catatan…' }}"
+        class="toolbar-input"
+        style="min-width: 240px;"
+      >
+      <select name="status" class="toolbar-select">
+        <option value="" {% if not status_filter %}selected{% endif %}>Semua Status</option>
+        <option value="selesai" {% if status_filter == 'selesai' %}selected{% endif %}>Selesai</option>
+        <option value="ditolak" {% if status_filter == 'ditolak' %}selected{% endif %}>Ditolak</option>
+        <option value="dibatalkan" {% if status_filter == 'dibatalkan' %}selected{% endif %}>Dibatalkan</option>
+      </select>
+      <input type="date" name="dari" value="{{ dari }}" class="toolbar-select" title="Dari tanggal jadwal" aria-label="Dari tanggal">
+      <input type="date" name="sampai" value="{{ sampai }}" class="toolbar-select" title="Sampai tanggal jadwal" aria-label="Sampai tanggal">
+      <button type="submit" class="btn btn-outline btn-md">Terapkan</button>
+      {% if q or status_filter or dari or sampai %}
+        <a href="{{ url_for('konsultasi.riwayat') }}" class="btn btn-ghost btn-md">Reset</a>
+      {% endif %}
+    </div>
+    <span class="table-count">{{ data.total }} riwayat</span>
+  </form>
+
+  <!-- Tabel Riwayat Konsultasi -->
+  {% if data.items %}
+    <div class="table-card" style="margin-bottom: 24px;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Topik Konsultasi</th>
+            <th>{{ 'Dosen Pembimbing' if current_user.role == 'mahasiswa' else 'Mahasiswa' }}</th>
+            <th>Jadwal Sesi</th>
+            <th>Status</th>
+            <th>Catatan / Ringkasan</th>
+            <th class="th-actions">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in data.items %}
+            <tr>
+              <td>
+                <div class="cell-primary">{{ p.topik }}</div>
+                <div class="cell-sub">#{{ p.id_pengajuan }} · diajukan {{ p.dibuat_pada.strftime('%d/%m/%Y') if p.dibuat_pada else '—' }}</div>
+              </td>
+              <td>
+                {% if current_user.role == 'mahasiswa' %}
+                  <div class="cell-primary">{{ p.dosen.user.nama }}</div>
+                  <div class="cell-sub">{{ p.dosen.bidang_keahlian or p.dosen.nip }}</div>
+                {% else %}
+                  <div class="cell-primary">{{ p.mahasiswa.user.nama }}</div>
+                  <div class="cell-sub cell-mono">{{ p.mahasiswa.nim }} · Angkatan {{ p.mahasiswa.angkatan }}</div>
+                {% endif %}
+              </td>
+              <td class="cell-mono" style="font-size: 0.82rem;">
+                <div>{{ p.jadwal.tanggal_format }}</div>
+                <div class="cell-sub">{{ p.jadwal.jam_format }} WITA</div>
+                <div class="cell-sub">{{ p.jadwal.lokasi }}</div>
+              </td>
+              <td>{{ pengajuan_status(p) }}</td>
+              <td class="cell-desc">
+                {% if p.status_pengajuan == 'selesai' and p.riwayat and p.riwayat.catatan_hasil %}
+                  <div>{{ p.riwayat.catatan_hasil | truncate(110) }}</div>
+                  {% if p.riwayat.tindak_lanjut %}
+                    <div class="cell-sub" style="margin-top: 4px;"><strong>Tindak lanjut:</strong> {{ p.riwayat.tindak_lanjut | truncate(70) }}</div>
+                  {% endif %}
+                {% elif p.catatan_dosen %}
+                  {{ p.catatan_dosen | truncate(110) }}
+                {% else %}
+                  <span class="muted-dim">—</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="row-actions">
+                  <a href="{{ url_for('konsultasi.riwayat_detail', id_pengajuan=p.id_pengajuan) }}" class="btn btn-sm btn-outline">
+                    {{ 'Detail & Catatan' if (current_user.role == 'dosen' and p.status_pengajuan == 'selesai') else 'Detail' }}
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {{ pager(data, 'konsultasi.riwayat', {'status': status_filter, 'q': q, 'dari': dari, 'sampai': sampai}) }}
+  {% else %}
+    <div class="empty-state card">
+      <div class="empty-icon">📚</div>
+      {% if q or status_filter or dari or sampai %}
+        <p>Tidak ditemukan riwayat konsultasi yang cocok dengan filter yang dipilih.</p>
+        <a href="{{ url_for('konsultasi.riwayat') }}" class="btn btn-outline btn-sm">Tampilkan Semua Riwayat</a>
+      {% else %}
+        <p>Belum ada riwayat konsultasi yang tercatat.</p>
+        {% if current_user.role == 'mahasiswa' %}
+          <a href="{{ url_for('konsultasi.baru') }}" class="btn btn-primary btn-sm">+ Ajukan Konsultasi</a>
+        {% else %}
+          <a href="{{ url_for('konsultasi.agenda') }}" class="btn btn-outline btn-sm">Lihat Agenda Konsultasi</a>
+        {% endif %}
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

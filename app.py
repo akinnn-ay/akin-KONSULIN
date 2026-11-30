@@ -14,6 +14,7 @@ from models import (
     Jadwal,
     Mahasiswa,
     PengajuanKonsultasi,
+    RiwayatKonsultasi,
     User,
 )
 from routes import register_blueprints

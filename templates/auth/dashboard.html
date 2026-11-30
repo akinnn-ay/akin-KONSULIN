@@ -63,14 +63,14 @@
         </div>
       </a>
 
-      <div class="feature-card">
+      <a href="{{ url_for('konsultasi.riwayat') }}" class="feature-card" style="text-decoration: none;">
         <div class="feature-num">04</div>
         <h3 class="feature-title">Riwayat Bimbingan</h3>
         <p class="feature-desc">Arsip dokumentasi dan catatan evaluasi hasil konsultasi.</p>
         <div style="margin-top: 16px;">
-          <span class="btn btn-sm btn-outline" style="pointer-events: none; opacity: 0.7;">Modul 4 (Segera)</span>
+          <span class="btn btn-sm btn-outline">Lihat Riwayat</span>
         </div>
-      </div>
+      </a>
     </div>
 
   {% elif current_user.role == 'dosen' %}
@@ -107,14 +107,14 @@
         </div>
       </a>
 
-      <div class="feature-card">
+      <a href="{{ url_for('konsultasi.riwayat') }}" class="feature-card" style="text-decoration: none;">
         <div class="feature-num">04</div>
         <h3 class="feature-title">Riwayat Bimbingan</h3>
         <p class="feature-desc">Catatan hasil bimbingan mahasiswa dan arsip konsultasi selesai.</p>
         <div style="margin-top: 16px;">
-          <span class="btn btn-sm btn-outline" style="pointer-events: none; opacity: 0.7;">Modul 4 (Segera)</span>
+          <span class="btn btn-sm btn-outline">Lihat Riwayat</span>
         </div>
-      </div>
+      </a>
     </div>
 
   {% elif current_user.role == 'admin' %}
@@ -169,7 +169,7 @@
       <div>
         <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 4px;">Status Pengembangan Modul</h4>
         <p class="muted" style="margin-bottom: 0; font-size: 0.88rem;">
-          Modul Autentikasi (Modul 1), Modul Informasi Dosen &amp; Jadwal (Modul 2), Modul Administrasi (Modul 5), dan Modul Pengajuan &amp; Pengelolaan Konsultasi (Modul 3: FR-07 s/d FR-10) telah selesai dan berfungsi penuh. Modul berikutnya (Modul 4: Notifikasi &amp; Riwayat) siap diimplementasikan.
+          Modul Autentikasi (Modul 1), Informasi Dosen &amp; Jadwal (Modul 2), Pengajuan &amp; Pengelolaan Konsultasi (Modul 3), Riwayat Konsultasi (Modul 4: FR-12 &amp; FR-13), serta Administrasi Sistem (Modul 5) telah aktif dan berfungsi penuh. Tersisa fitur Notifikasi (FR-11) untuk melengkapi seluruh kebutuhan PRD.
         </p>
       </div>
     </div>

@@ -5,6 +5,7 @@ from .admin import Admin
 from .aktivitas import AktivitasSistem
 from .jadwal import Jadwal
 from .pengajuan import PengajuanKonsultasi
+from .riwayat import RiwayatKonsultasi
 
 __all__ = [
     "User",
@@ -14,4 +15,5 @@ __all__ = [
     "AktivitasSistem",
     "Jadwal",
     "PengajuanKonsultasi",
+    "RiwayatKonsultasi",
 ]

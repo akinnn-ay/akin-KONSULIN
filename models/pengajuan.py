@@ -55,6 +55,12 @@ class PengajuanKonsultasi(db.Model):
 
     mahasiswa = db.relationship("Mahasiswa", back_populates="pengajuan")
     jadwal = db.relationship("Jadwal", back_populates="pengajuan")
+    riwayat = db.relationship(
+        "RiwayatKonsultasi",
+        back_populates="pengajuan",
+        uselist=False,
+        passive_deletes=True,
+    )
 
     __table_args__ = (
         db.Index("idx_pengajuan_mahasiswa", "id_mahasiswa"),

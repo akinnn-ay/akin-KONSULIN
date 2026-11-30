@@ -1,10 +1,6 @@
 -- ============================================================================
--- KonsulIn — Dump Database Awal (Skema + Akun Demo + 88 Slot Jadwal)
+-- KonsulIn — Dump Database Awal (Skema 8 Tabel + Akun Demo + 88 Slot Jadwal)
 -- Kompatibel dengan MySQL 8 (Laragon / XAMPP) & MariaDB.
---
--- Cara impor (phpMyAdmin / HeidiSQL / CLI):
---   1. Buat database kosong bernama `tubes_rpl`
---   2. Import file `data/konsulin.sql` ini
 --
 -- Akun demo bawaan:
 --   - Admin     : admin@konsulin.com     / admin123
@@ -110,6 +106,21 @@ CREATE TABLE `pengajuan_konsultasi` (
   KEY `idx_pengajuan_jadwal` (`id_jadwal`),
   CONSTRAINT `fk_pengajuan_konsultasi_id_mahasiswa` FOREIGN KEY (`id_mahasiswa`) REFERENCES `mahasiswa` (`id_user`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_pengajuan_konsultasi_id_jadwal` FOREIGN KEY (`id_jadwal`) REFERENCES `jadwal` (`id_jadwal`) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+SET character_set_client = @saved_cs_client;
+DROP TABLE IF EXISTS `riwayat_konsultasi`;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8mb4;
+CREATE TABLE `riwayat_konsultasi` (
+  `id_riwayat` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `id_pengajuan` bigint(20) unsigned NOT NULL,
+  `catatan_hasil` text DEFAULT NULL,
+  `tindak_lanjut` text DEFAULT NULL,
+  `waktu_selesai` timestamp NOT NULL DEFAULT current_timestamp(),
+  `diperbarui_pada` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id_riwayat`),
+  UNIQUE KEY `id_pengajuan` (`id_pengajuan`),
+  CONSTRAINT `fk_riwayat_konsultasi_id_pengajuan` FOREIGN KEY (`id_pengajuan`) REFERENCES `pengajuan_konsultasi` (`id_pengajuan`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 SET character_set_client = @saved_cs_client;
 DROP TABLE IF EXISTS `users`;

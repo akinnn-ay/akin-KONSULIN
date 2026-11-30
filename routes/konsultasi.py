@@ -1,11 +1,12 @@
-"""Modul 3: Pengajuan dan Pengelolaan Konsultasi.
+"""Modul 3 & 4 (FR-13): Pengajuan, Pengelolaan, dan Riwayat Konsultasi.
 
 Mendukung:
 - FR-07 / UC-04 : Mahasiswa mengajukan konsultasi (pilih slot, isi topik & keterangan)
 - FR-08 / UC-07 : Dosen melihat pengajuan konsultasi yang masuk
 - FR-09 / UC-08 : Dosen menerima atau menolak pengajuan
 - FR-10 / UC-09 : Dosen memberikan jadwal alternatif
-- Bonus antar-modul : status pengajuan mahasiswa, agenda dosen (fondasi Modul 4)
+- FR-12 / UC-05 : Mahasiswa melihat status pengajuan
+- FR-13 / UC-10 : Mahasiswa & dosen melihat riwayat konsultasi + catatan hasil bimbingan
 """
 
 from datetime import date, datetime
@@ -21,15 +22,26 @@ from flask import (
 )
 from flask_login import current_user, login_required
 from sqlalchemy import func, or_
+from sqlalchemy.orm import aliased
 
 from extensions import db
-from models import Jadwal, Mahasiswa, PengajuanKonsultasi, User
+from models import (
+    Dosen,
+    Jadwal,
+    Mahasiswa,
+    PengajuanKonsultasi,
+    RiwayatKonsultasi,
+    User,
+)
 from utils.activity import catat_aktivitas
 
 konsultasi_bp = Blueprint("konsultasi", __name__, url_prefix="/konsultasi")
 
 # Status yang masih "aktif" (belum final) dari sudut pandang antrean
 STATUS_ANTREAN = ("menunggu", "menunggu_konfirmasi_alternatif")
+
+# Status final yang masuk ke arsip Riwayat Konsultasi (FR-13 / UC-10)
+STATUS_RIWAYAT = ("selesai", "ditolak", "dibatalkan")
 
 SEMUA_STATUS = (
     "menunggu",
@@ -70,6 +82,31 @@ def dosen_required(view):
             return redirect(url_for("auth.dashboard"))
         return view(*args, **kwargs)
     return wrapped
+
+
+def mahasiswa_atau_dosen_required(view):
+    """Pembatas akses: hanya mahasiswa atau dosen terautentikasi (FR-13)."""
+    @wraps(view)
+    @login_required
+    def wrapped(*args, **kwargs):
+        if current_user.role == "mahasiswa" and current_user.mahasiswa:
+            return view(*args, **kwargs)
+        if current_user.role == "dosen" and current_user.dosen:
+            return view(*args, **kwargs)
+        flash("Halaman riwayat konsultasi hanya untuk mahasiswa dan dosen.", "warning")
+        return redirect(url_for("auth.dashboard"))
+    return wrapped
+
+
+def _parse_tanggal(nilai):
+    """Parse tanggal format YYYY-MM-DD, kembalikan None jika kosong/tidak valid."""
+    teks = (nilai or "").strip()
+    if not teks:
+        return None
+    try:
+        return datetime.strptime(teks, "%Y-%m-%d").date()
+    except ValueError:
+        return None
 
 
 def _pengajuan_milik_dosen(pengajuan):
@@ -509,7 +546,7 @@ def alternatif(id_pengajuan):
 @konsultasi_bp.route("/masuk/<int:id_pengajuan>/selesai", methods=["POST"])
 @dosen_required
 def tandai_selesai(id_pengajuan):
-    """Dosen menandai sesi konsultasi yang telah dilaksanakan."""
+    """Dosen menandai sesi konsultasi yang telah dilaksanakan & mencatat riwayat (FR-13)."""
     pengajuan = db.session.get(PengajuanKonsultasi, id_pengajuan)
     if not _pengajuan_milik_dosen(pengajuan):
         flash("Pengajuan tidak ditemukan atau bukan milik Anda.", "danger")
@@ -519,10 +556,37 @@ def tandai_selesai(id_pengajuan):
         flash("Hanya konsultasi berstatus Diterima yang dapat ditandai selesai.", "warning")
         return redirect(url_for("konsultasi.masuk"))
 
+    catatan_hasil = request.form.get("catatan_hasil", "").strip()
+    tindak_lanjut = request.form.get("tindak_lanjut", "").strip()
+
     pengajuan.status_pengajuan = "selesai"
-    pengajuan.catatan_dosen = (pengajuan.catatan_dosen or "").strip().rstrip(".") + (
-        ". Sesi konsultasi telah selesai dilaksanakan."
-    )
+    if catatan_hasil:
+        pengajuan.catatan_dosen = catatan_hasil
+    else:
+        catatan_lama = (pengajuan.catatan_dosen or "").strip().rstrip(".")
+        pengajuan.catatan_dosen = (
+            f"{catatan_lama}. Sesi konsultasi telah selesai dilaksanakan."
+            if catatan_lama
+            else "Sesi konsultasi telah selesai dilaksanakan."
+        )
+
+    # Buat atau perbarui entri terpusat RiwayatKonsultasi (FR-13)
+    riwayat_obj = pengajuan.riwayat
+    if riwayat_obj is None:
+        riwayat_obj = RiwayatKonsultasi(
+            id_pengajuan=pengajuan.id_pengajuan,
+            catatan_hasil=catatan_hasil or None,
+            tindak_lanjut=tindak_lanjut or None,
+            waktu_selesai=datetime.now(),
+        )
+        db.session.add(riwayat_obj)
+    else:
+        if catatan_hasil:
+            riwayat_obj.catatan_hasil = catatan_hasil
+        if tindak_lanjut:
+            riwayat_obj.tindak_lanjut = tindak_lanjut
+        riwayat_obj.waktu_selesai = datetime.now()
+
     catat_aktivitas(
         current_user,
         "konsultasi",
@@ -534,12 +598,14 @@ def tandai_selesai(id_pengajuan):
     )
     db.session.commit()
 
-    flash("Konsultasi ditandai selesai.", "success")
+    flash("Konsultasi ditandai selesai dan diarsipkan ke Riwayat Bimbingan.", "success")
+    if request.form.get("kembali") == "riwayat":
+        return redirect(url_for("konsultasi.riwayat_detail", id_pengajuan=id_pengajuan))
     return redirect(url_for("konsultasi.agenda"))
 
 
 # --------------------------------------------------------------------------
-# Dosen: agenda konsultasi (disetujui) & riwayat selesai/ditolak
+# Dosen: agenda konsultasi (disetujui) & ringkasan riwayat singkat
 # --------------------------------------------------------------------------
 @konsultasi_bp.route("/agenda")
 @dosen_required
@@ -570,12 +636,10 @@ def agenda():
         .join(PengajuanKonsultasi.jadwal)
         .filter(
             Jadwal.id_dosen == current_user.id_user,
-            PengajuanKonsultasi.status_pengajuan.in_(
-                ["selesai", "ditolak", "dibatalkan"]
-            ),
+            PengajuanKonsultasi.status_pengajuan.in_(STATUS_RIWAYAT),
         )
         .order_by(PengajuanKonsultasi.dibuat_pada.desc())
-        .limit(20)
+        .limit(10)
         .all()
     )
 
@@ -586,3 +650,196 @@ def agenda():
         style=style,
         hari_ini=hari_ini,
     )
+
+
+# --------------------------------------------------------------------------
+# UC-10 · Mahasiswa & Dosen: riwayat konsultasi terpusat (FR-13)
+# --------------------------------------------------------------------------
+def _pengajuan_milik_pengguna_riwayat(pengajuan):
+    """Periksa apakah pengajuan termasuk milik mahasiswa atau dosen yang sedang login."""
+    if pengajuan is None:
+        return False
+    if current_user.role == "mahasiswa":
+        return pengajuan.id_mahasiswa == current_user.id_user
+    if current_user.role == "dosen":
+        return _pengajuan_milik_dosen(pengajuan)
+    return False
+
+
+@konsultasi_bp.route("/riwayat")
+@mahasiswa_atau_dosen_required
+def riwayat():
+    """Halaman riwayat konsultasi terpusat untuk Mahasiswa dan Dosen (FR-13 / UC-10)."""
+    status_filter = request.args.get("status", "").strip().lower()
+    q = request.args.get("q", "").strip()
+    dari_str = request.args.get("dari", "").strip()
+    sampai_str = request.args.get("sampai", "").strip()
+    dari_tgl = _parse_tanggal(dari_str)
+    sampai_tgl = _parse_tanggal(sampai_str)
+
+    if dari_str and dari_tgl is None:
+        flash("Format tanggal 'Dari' tidak valid.", "warning")
+        dari_str = ""
+    if sampai_str and sampai_tgl is None:
+        flash("Format tanggal 'Sampai' tidak valid.", "warning")
+        sampai_str = ""
+    if dari_tgl and sampai_tgl and dari_tgl > sampai_tgl:
+        flash("Tanggal awal tidak boleh lebih besar dari tanggal akhir.", "warning")
+        dari_tgl, sampai_tgl = sampai_tgl, dari_tgl
+        dari_str, sampai_str = sampai_str, dari_str
+
+    UserMhs = aliased(User)
+    UserDosen = aliased(User)
+
+    base_query = (
+        PengajuanKonsultasi.query
+        .join(PengajuanKonsultasi.jadwal)
+        .join(Jadwal.dosen)
+        .join(UserDosen, Dosen.id_user == UserDosen.id_user)
+        .join(PengajuanKonsultasi.mahasiswa)
+        .join(UserMhs, Mahasiswa.id_user == UserMhs.id_user)
+        .outerjoin(PengajuanKonsultasi.riwayat)
+        .filter(PengajuanKonsultasi.status_pengajuan.in_(STATUS_RIWAYAT))
+    )
+
+    if current_user.role == "mahasiswa":
+        base_query = base_query.filter(
+            PengajuanKonsultasi.id_mahasiswa == current_user.id_user
+        )
+    else:
+        base_query = base_query.filter(Jadwal.id_dosen == current_user.id_user)
+
+    # Ringkasan statistik keseluruhan riwayat pengguna (sebelum filter tampilan)
+    semua_milik = base_query.all()
+    ringkasan = {
+        "total": len(semua_milik),
+        "selesai": sum(1 for p in semua_milik if p.status_pengajuan == "selesai"),
+        "ditolak": sum(1 for p in semua_milik if p.status_pengajuan == "ditolak"),
+        "dibatalkan": sum(1 for p in semua_milik if p.status_pengajuan == "dibatalkan"),
+        "dengan_catatan": sum(
+            1
+            for p in semua_milik
+            if p.status_pengajuan == "selesai"
+            and p.riwayat
+            and (p.riwayat.catatan_hasil or p.riwayat.tindak_lanjut)
+        ),
+    }
+
+    # Terapkan filter tampilan
+    filtered = base_query
+    if status_filter in STATUS_RIWAYAT:
+        filtered = filtered.filter(
+            PengajuanKonsultasi.status_pengajuan == status_filter
+        )
+    if dari_tgl:
+        filtered = filtered.filter(Jadwal.tanggal >= dari_tgl)
+    if sampai_tgl:
+        filtered = filtered.filter(Jadwal.tanggal <= sampai_tgl)
+    if q:
+        pola = f"%{q}%"
+        filtered = filtered.filter(
+            or_(
+                PengajuanKonsultasi.topik.like(pola),
+                PengajuanKonsultasi.keterangan.like(pola),
+                PengajuanKonsultasi.catatan_dosen.like(pola),
+                RiwayatKonsultasi.catatan_hasil.like(pola),
+                RiwayatKonsultasi.tindak_lanjut.like(pola),
+                UserDosen.nama.like(pola),
+                UserMhs.nama.like(pola),
+                Mahasiswa.nim.like(pola),
+                Dosen.nip.like(pola),
+            )
+        )
+
+    waktu_urut = func.coalesce(
+        RiwayatKonsultasi.waktu_selesai,
+        PengajuanKonsultasi.direspons_pada,
+        PengajuanKonsultasi.dibuat_pada,
+    )
+    data = filtered.order_by(waktu_urut.desc(), PengajuanKonsultasi.id_pengajuan.desc()).paginate(
+        page=_page_dari_request(), per_page=10, error_out=False
+    )
+
+    return render_template(
+        "konsultasi/riwayat.html",
+        data=data,
+        ringkasan=ringkasan,
+        status_filter=status_filter,
+        q=q,
+        dari=dari_str,
+        sampai=sampai_str,
+    )
+
+
+@konsultasi_bp.route("/riwayat/<int:id_pengajuan>")
+@mahasiswa_atau_dosen_required
+def riwayat_detail(id_pengajuan):
+    """Detail satu arsip riwayat konsultasi beserta catatan hasil bimbingan (FR-13)."""
+    pengajuan = db.session.get(PengajuanKonsultasi, id_pengajuan)
+    if not _pengajuan_milik_pengguna_riwayat(pengajuan):
+        flash("Riwayat konsultasi tidak ditemukan atau bukan milik Anda.", "danger")
+        return redirect(url_for("konsultasi.riwayat"))
+
+    if pengajuan.status_pengajuan not in STATUS_RIWAYAT:
+        flash(
+            "Konsultasi ini masih berlangsung dan belum masuk arsip riwayat.",
+            "warning",
+        )
+        if current_user.role == "mahasiswa":
+            return redirect(url_for("konsultasi.status"))
+        return redirect(url_for("konsultasi.detail", id_pengajuan=id_pengajuan))
+
+    return render_template("konsultasi/riwayat_detail.html", p=pengajuan)
+
+
+@konsultasi_bp.route("/riwayat/<int:id_pengajuan>/catatan", methods=["POST"])
+@dosen_required
+def simpan_catatan_riwayat(id_pengajuan):
+    """Dosen menambahkan atau memperbarui catatan hasil & tindak lanjut bimbingan."""
+    pengajuan = db.session.get(PengajuanKonsultasi, id_pengajuan)
+    if not _pengajuan_milik_dosen(pengajuan):
+        flash("Riwayat konsultasi tidak ditemukan atau bukan milik Anda.", "danger")
+        return redirect(url_for("konsultasi.riwayat"))
+
+    if pengajuan.status_pengajuan != "selesai":
+        flash(
+            "Catatan hasil bimbingan hanya dapat diisi untuk konsultasi berstatus Selesai.",
+            "warning",
+        )
+        return redirect(url_for("konsultasi.riwayat_detail", id_pengajuan=id_pengajuan))
+
+    catatan_hasil = request.form.get("catatan_hasil", "").strip()
+    tindak_lanjut = request.form.get("tindak_lanjut", "").strip()
+
+    if len(catatan_hasil) < 5:
+        flash("Catatan hasil bimbingan wajib diisi (minimal 5 karakter).", "danger")
+        return redirect(url_for("konsultasi.riwayat_detail", id_pengajuan=id_pengajuan))
+
+    riwayat_obj = pengajuan.riwayat
+    if riwayat_obj is None:
+        riwayat_obj = RiwayatKonsultasi(
+            id_pengajuan=pengajuan.id_pengajuan,
+            catatan_hasil=catatan_hasil,
+            tindak_lanjut=tindak_lanjut or None,
+            waktu_selesai=pengajuan.direspons_pada or datetime.now(),
+        )
+        db.session.add(riwayat_obj)
+    else:
+        riwayat_obj.catatan_hasil = catatan_hasil
+        riwayat_obj.tindak_lanjut = tindak_lanjut or None
+
+    pengajuan.catatan_dosen = catatan_hasil
+
+    catat_aktivitas(
+        current_user,
+        "konsultasi",
+        "catatan_riwayat",
+        (
+            f"Dosen memperbarui catatan hasil bimbingan '{pengajuan.topik}' "
+            f"bersama {pengajuan.mahasiswa.user.nama}."
+        ),
+    )
+    db.session.commit()
+
+    flash("Catatan hasil bimbingan berhasil disimpan.", "success")
+    return redirect(url_for("konsultasi.riwayat_detail", id_pengajuan=id_pengajuan))

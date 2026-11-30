@@ -11,7 +11,8 @@
       <h1 class="admin-title">Status Pengajuan Konsultasi</h1>
       <p class="muted">Pantau perkembangan setiap permohonan bimbingan yang Anda kirim.</p>
     </div>
-    <div style="display: flex; gap: 10px;">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <a href="{{ url_for('konsultasi.riwayat') }}" class="btn btn-outline btn-md">Riwayat Konsultasi</a>
       <a href="{{ url_for('konsultasi.baru') }}" class="btn btn-primary btn-md">+ Ajukan Konsultasi</a>
     </div>
   </div>
@@ -101,6 +102,10 @@
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-sm btn-danger">✕ Batalkan Pengajuan</button>
             </form>
+          {% elif p.status_pengajuan in ('selesai', 'ditolak', 'dibatalkan') %}
+            <a href="{{ url_for('konsultasi.riwayat_detail', id_pengajuan=p.id_pengajuan) }}" class="btn btn-sm btn-outline">
+              {{ 'Lihat Catatan Riwayat →' if p.status_pengajuan == 'selesai' else 'Detail Arsip →' }}
+            </a>
           {% endif %}
         </div>
       </div>
